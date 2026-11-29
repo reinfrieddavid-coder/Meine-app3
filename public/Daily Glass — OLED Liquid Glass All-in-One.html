@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Daily Glass — OLED Liquid Glass All-in-One</title>
+<style>
+/* ==========================================================================
+   1. ULTRA-LIQUID GLASS MONOCHROME DESIGN TOKENS
+   ========================================================================== */
+:root {
+  --bg: #000000;
+  --glass-blur: 30px;
+  --glass-sat: 185%;
+  --glass-bright: 1.07;
+  --glass-bg: rgba(255, 255, 255, 0.072);
+  --glass-hi: rgba(255, 255, 255, 0.145);
+  --glass-hdr: rgba(8, 10, 14, 0.52);
+  --glass-drawer: rgba(10, 12, 16, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-top: rgba(255, 255, 255, 0.34);
+  --glass-spec-top: rgba(255, 255, 255, 0.30);
+  --glass-spec-bot: rgba(255, 255, 255, 0.06);
+  --glass-sheen: 0.13;
+  --glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.56);
+
+  --bg-dim: 0.42;
+  --bg-blur: 0px;
+
+  --txt: #ffffff;
+  --txt-2: rgba(235, 238, 246, 0.72);
+  --txt-3: rgba(210, 216, 230, 0.46);
+  --pill: rgba(255, 255, 255, 0.08);
+  --radius: 26px;
+  --radius-sm: 16px;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+}
+
+body.preset-pure {
+  --glass-blur: 0px;
+  --glass-sat: 100%;
+  --glass-bright: 1;
+  --glass-bg: #000000;
+  --glass-hi: #0f1014;
+  --glass-hdr: #000000;
+  --glass-drawer: #000000;
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border-top: rgba(255, 255, 255, 0.20);
+  --glass-spec-top: rgba(255, 255, 255, 0);
+  --glass-spec-bot: rgba(255, 255, 255, 0);
+  --glass-sheen: 0;
+  --glass-shadow: none;
+  --pill: #0b0c0f;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--font);
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+button { cursor: pointer; user-select: none; }
+.hidden { display: none !important; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   2. MULTI-LAYER MONOCHROME BACKGROUND ENGINE (4 PRESETS + CUSTOM PHOTO)
+   ========================================================================== */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #000000;
+}
+
+.bg-preset {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.65s var(--ease-out);
+  will-change: opacity;
+}
+body.preset-liquid .bg-liquid,
+body.preset-wave .bg-wave,
+body.preset-ambient .bg-ambient {
+  opacity: 1;
+}
+body.has-photo .bg-preset { opacity: 0 !important; }
+
+.bg-liquid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 95% 65% at 12% -10%, rgba(255, 255, 255, 0.20), transparent 58%),
+    radial-gradient(ellipse 80% 60% at 92% 98%, rgba(220, 228, 245, 0.16), transparent 62%),
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.05), transparent 60%);
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  will-change: transform;
+}
+.orb-1 {
+  width: 78vw; height: 78vw; max-width: 580px; max-height: 580px;
+  top: -20%; left: -18%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.23) 0%, rgba(205, 212, 226, 0.07) 48%, transparent 74%);
+  animation: orbDrift1 16s ease-in-out infinite alternate;
+}
+.orb-2 {
+  width: 72vw; height: 72vw; max-width: 540px; max-height: 540px;
+  bottom: -22%; right: -16%;
+  background: radial-gradient(circle, rgba(230, 236, 248, 0.19) 0%, rgba(160, 168, 185, 0.05) 52%, transparent 74%);
+  animation: orbDrift2 20s ease-in-out infinite alternate;
+}
+.orb-3 {
+  width: 58vw; height: 58vw; max-width: 440px; max-height: 440px;
+  top: 30%; left: 20%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+  animation: orbDrift3 24s ease-in-out infinite alternate;
+}
+@keyframes orbDrift1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(18vw, 13vh, 0) scale(1.18); }
+}
+@keyframes orbDrift2 {
+  0% { transform: translate3d(0, 0, 0) scale(1.06); }
+  100% { transform: translate3d(-16vw, -12vh, 0) scale(0.92); }
+}
+@keyframes orbDrift3 {
+  0% { transform: translate3d(-9vw, 6vh, 0) scale(0.92); }
+  100% { transform: translate3d(11vw, -9vh, 0) scale(1.18); }
+}
+
+.bg-wave-mesh {
+  position: absolute;
+  inset: -28%;
+  background:
+    radial-gradient(ellipse 68% 40% at 22% 24%, rgba(255, 255, 255, 0.28), transparent 58%),
+    radial-gradient(ellipse 60% 48% at 78% 34%, rgba(200, 206, 220, 0.22), transparent 62%),
+    radial-gradient(ellipse 74% 46% at 48% 80%, rgba(242, 246, 255, 0.22), transparent 64%),
+    linear-gradient(135deg, #030305 0%, #1a1c22 50%, #030305 100%);
+  filter: blur(44px);
+  animation: waveFlow 15s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes waveFlow {
+  0% { transform: translate3d(-5%, -3%, 0) rotate(-3deg) scale(1.02); }
+  50% { transform: translate3d(5%, 3%, 0) rotate(2.5deg) scale(1.09); }
+  100% { transform: translate3d(-2%, 5%, 0) rotate(-1.5deg) scale(1.04); }
+}
+
+.bg-ambient {
+  background:
+    radial-gradient(ellipse 80% 42% at 50% -10%, rgba(255, 255, 255, 0.095), transparent 62%),
+    radial-gradient(ellipse 65% 38% at 88% 106%, rgba(255, 255, 255, 0.055), transparent 62%),
+    #000000;
+}
+
+.bg-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  filter: blur(var(--bg-blur));
+  transform: scale(1.07);
+  transition: opacity 0.45s var(--ease-out);
+  will-change: filter, opacity;
+}
+body.has-photo .bg-photo { opacity: 1; }
+
+.bg-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, var(--bg-dim));
+  opacity: 0;
+  transition: opacity 0.35s ease, background 0.12s linear;
+}
+body.has-photo .bg-dim,
+body.preset-wave .bg-dim { opacity: 1; }
+
+/* ==========================================================================
+   3. TOP SHIMMER PROGRESS LOADER
+   ========================================================================== */
+#topLoader {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2.5px;
+  z-index: 450;
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+#topLoader.on { opacity: 1; }
+#topLoaderFill {
+  height: 100%;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  animation: shimmerSweep 1.0s ease-in-out infinite;
+}
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(340%); }
+}
+
+/* ==========================================================================
+   4. APP SHELL — 100dvh FLEX + GUARANTEED SMOOTH VERTICAL SCROLL
+   ========================================================================== */
+.app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.topbar {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 40;
+  padding: calc(11px + env(safe-area-inset-top, 0px)) 14px 11px;
+  background: var(--glass-hdr);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: inset 0 -1px 0 var(--glass-spec-bot), 0 8px 28px rgba(0, 0, 0, 0.34);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+body.preset-pure .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+
+.topbar-inner {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.menu-btn {
+  width: 42px; height: 42px;
+  border-radius: 15px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow: inset 0 1px 0 var(--glass-spec-top), 0 6px 18px rgba(0, 0, 0, 0.32);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  flex-shrink: 0;
+  transition: transform 0.22s var(--ease-spring), background 0.2s;
+}
+.menu-btn:active { transform: scale(0.91); background: var(--glass-hi); }
+.menu-btn span {
+  display: block; width: 18px; height: 1.8px; border-radius: 2px; background: #ffffff;
+  transform-origin: center;
+  transition: transform 0.38s var(--ease-glide), opacity 0.2s ease, width 0.24s ease;
+}
+.menu-btn.open span:nth-child(1) { transform: translateY(6.8px) rotate(45deg); }
+.menu-btn.open span:nth-child(2) { opacity: 0; width: 0; }
+.menu-btn.open span:nth-child(3) { transform: translateY(-6.8px) rotate(-45deg); }
+
+.main-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 18px 14px calc(54px + env(safe-area-inset-bottom, 0px));
+}
+.main-inner {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   5. HIDDEN FLOATING LEFT LIQUID-GLASS DRAWER (NO BOTTOM NAV)
+   ========================================================================== */
+.drawer-backdrop {
+  position: fixed; inset: 0; z-index: 110;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.32s var(--ease-out);
+}
+body.preset-pure .drawer-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, 0.82); }
+.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.drawer {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: 282px; max-width: 84vw; z-index: 120;
+  background: var(--glass-drawer);
+  backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(200%) brightness(1.06);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(200%) brightness(1.06);
+  border-right: 1px solid var(--glass-border-top);
+  border-top-right-radius: 32px;
+  border-bottom-right-radius: 32px;
+  box-shadow: 28px 0 70px rgba(0, 0, 0, 0.8), inset 0 1px 0 var(--glass-spec-top);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(22px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 8px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  transform: translate3d(-106%, 0, 0);
+  transition: transform 0.44s var(--ease-glide);
+  will-change: transform;
+}
+body.preset-pure .drawer { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.drawer.open { transform: translate3d(0, 0, 0); }
+
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 8px 14px;
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: 4px;
+}
+.brand-dot {
+  width: 34px; height: 34px; border-radius: 13px;
+  background: #ffffff; color: #000000;
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 800;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.28);
+}
+
+.nav-list { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.nav-item {
+  width: 100%; padding: 10.5px 14px; border-radius: 999px;
+  display: flex; align-items: center; gap: 12px;
+  color: var(--txt-2); font-size: 13.8px; font-weight: 600;
+  border: 1px solid transparent;
+  opacity: 0; transform: translateX(-18px);
+  transition:
+    opacity 0.34s var(--ease-out),
+    transform 0.42s var(--ease-glide),
+    background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.drawer.open .nav-item { opacity: 1; transform: translateX(0); }
+.drawer.open .nav-item:nth-child(1) { transition-delay: 0.025s; }
+.drawer.open .nav-item:nth-child(2) { transition-delay: 0.05s; }
+.drawer.open .nav-item:nth-child(3) { transition-delay: 0.075s; }
+.drawer.open .nav-item:nth-child(4) { transition-delay: 0.10s; }
+.drawer.open .nav-item:nth-child(5) { transition-delay: 0.125s; }
+.drawer.open .nav-item:nth-child(6) { transition-delay: 0.15s; }
+.drawer.open .nav-item:nth-child(7) { transition-delay: 0.175s; }
+.drawer.open .nav-item:nth-child(8) { transition-delay: 0.20s; }
+.drawer.open .nav-item:nth-child(9) { transition-delay: 0.225s; }
+.drawer.open .nav-item:nth-child(11) { transition-delay: 0.25s; }
+
+.nav-item svg {
+  width: 18px; height: 18px; stroke: currentColor; fill: none;
+  stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+}
+.nav-item:hover { background: var(--glass-bg); color: #ffffff; }
+.nav-item:active { transform: scale(0.96); }
+.nav-item.act {
+  background: var(--glass-hi);
+  border-color: var(--glass-border-top);
+  color: #ffffff; font-weight: 700;
+  box-shadow: inset 0 1px 0 var(--glass-spec-top), 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.nav-badge {
+  margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 999px; background: #ffffff; color: #000000;
+  font-size: 10.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.nav-sep { height: 1px; background: var(--glass-border); margin: 6px 10px; }
+
+/* ==========================================================================
+   6. MULTI-LAYER LIQUID GLASS CARDS + INTERACTIVE POINTER/TOUCH SHEEN
+   ========================================================================== */
+.view-sec { display: flex; flex-direction: column; gap: 14px; }
+.view-sec.enter > * { animation: cardRise 0.52s var(--ease-glide) both; }
+.view-sec.enter > :nth-child(1) { animation-delay: 0.02s; }
+.view-sec.enter > :nth-child(2) { animation-delay: 0.06s; }
+.view-sec.enter > :nth-child(3) { animation-delay: 0.10s; }
+.view-sec.enter > :nth-child(4) { animation-delay: 0.14s; }
+.view-sec.enter > :nth-child(5) { animation-delay: 0.18s; }
+.view-sec.enter > :nth-child(6) { animation-delay: 0.22s; }
+@keyframes cardRise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.0) 44%, rgba(255, 255, 255, 0.025) 100%),
+    var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow:
+    inset 0 1px 0 var(--glass-spec-top),
+    inset 0 -1px 0 var(--glass-spec-bot),
+    var(--glass-shadow);
+  border-radius: var(--radius);
+  padding: 17px;
+  min-width: 0;
+  transition: transform 0.22s var(--ease-spring), background 0.28s ease, border-color 0.28s ease;
+}
+body.preset-pure .card {
+  background: #000000;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 7%; right: 7%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.56), transparent);
+  pointer-events: none;
+}
+body.preset-pure .card::before { opacity: 0; }
+
+.card::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, var(--glass-sheen)), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.card.sheen-on::after { opacity: 1; }
+body.preset-pure .card::after { display: none; }
+
+.card.tap:active { transform: scale(0.97); }
+
+/* Layout Helpers */
+.stk { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.row.nowrap { flex-wrap: nowrap; }
+.pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.spills {
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.spills::-webkit-scrollbar { display: none; }
+.grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 680px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.h1 { font-size: 19.5px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+.h2 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; }
+.sub { font-size: 12px; color: var(--txt-2); }
+.lbl {
+  display: block; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.11em;
+  color: var(--txt-3); margin-bottom: 5px;
+}
+
+/* Liquid Glass Buttons, Pills & Badges */
+.ibtn {
+  width: 39px; height: 39px; border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow: inset 0 1px 0 var(--glass-spec-top), 0 4px 14px rgba(0, 0, 0, 0.28);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: transform 0.2s var(--ease-spring), background 0.2s;
+}
+.ibtn:active { transform: scale(0.9); background: var(--glass-hi); }
+.ibtn svg { width: 17px; height: 17px; stroke: #ffffff; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.chp {
+  padding: 7px 13px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  background: var(--pill); color: var(--txt);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+  transition: transform 0.2s var(--ease-spring), background 0.22s, color 0.22s, border-color 0.22s;
+}
+.chp.act {
+  background: #ffffff; color: #000000; border-color: #ffffff; font-weight: 800;
+  box-shadow: 0 5px 18px rgba(255, 255, 255, 0.26);
+}
+.chp:active { transform: scale(0.94); }
+
+.pbtn {
+  width: 100%; padding: 12.5px 16px; border-radius: 999px;
+  background: #ffffff; color: #000000;
+  font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  text-align: center; box-shadow: 0 8px 24px rgba(255, 255, 255, 0.2);
+  transition: transform 0.2s var(--ease-spring);
+}
+.sbtn {
+  width: 100%; padding: 11.5px 15px; border-radius: 999px;
+  background: var(--pill); border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow: inset 0 1px 0 var(--glass-spec-top);
+  color: #ffffff; font-size: 12.5px; font-weight: 600; text-align: center;
+  transition: transform 0.2s var(--ease-spring), background 0.2s;
+}
+.pbtn:active, .sbtn:active { transform: scale(0.97); }
+
+/* Spring-Animated Gliding Liquid-Glass Segmented Control */
+.seg-bar {
+  position: relative;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: 4px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.seg-glider {
+  position: absolute; top: 4px; bottom: 4px; left: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #e8ecf4 100%);
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.30);
+  transition: transform 0.44s var(--ease-spring), width 0.44s var(--ease-spring);
+  pointer-events: none; z-index: 0;
+}
+.seg-btn {
+  position: relative; z-index: 1;
+  padding: 8.5px 6px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; color: var(--txt-2);
+  text-align: center; white-space: nowrap;
+  transition: color 0.24s ease, transform 0.16s var(--ease-spring);
+}
+.seg-btn.act { color: #000000; font-weight: 800; }
+.seg-btn:active { transform: scale(0.95); }
+
+/* Inputs & Sliders */
+.inp {
+  width: 100%; padding: 11px 14px; border-radius: 16px;
+  background: rgba(0, 0, 0, 0.44);
+  border: 1px solid var(--glass-border);
+  color: #ffffff; font-size: 14px; min-height: 43px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.inp:focus { border-color: rgba(255, 255, 255, 0.72); background: rgba(0, 0, 0, 0.7); }
+select.inp option { background: #0a0a0d; color: #ffffff; }
+
+input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 6px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: #ffffff; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.bdg {
+  font-size: 10.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09); color: #ffffff;
+  border: 1px solid var(--glass-border);
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+.bdg.hi { background: #ffffff; color: #000000; border-color: #ffffff; font-weight: 800; }
+.bdg.out { background: transparent; color: var(--txt-2); }
+.bdg.dash { background: transparent; border-style: dashed; border-color: rgba(255, 255, 255, 0.55); color: #ffffff; }
+
+.ptr { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; }
+.pfl { height: 100%; width: 0%; background: #ffffff; border-radius: 99px; transition: width 0.65s var(--ease-glide); }
+
+.skel {
+  height: 48px; border-radius: 16px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: skelShimmer 1.15s ease-in-out infinite;
+}
+@keyframes skelShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 560px) { .preset-grid { grid-template-columns: repeat(4, 1fr); } }
+.preset-btn {
+  padding: 12px 10px; border-radius: 18px;
+  background: var(--pill); border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-spec-top);
+  text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  transition: transform 0.2s var(--ease-spring), background 0.2s, color 0.2s;
+}
+.preset-btn.act {
+  background: #ffffff; color: #000000; border-color: #ffffff; font-weight: 800;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.26);
+}
+.preset-btn:active { transform: scale(0.95); }
+
+/* ==========================================================================
+   7. MODULE COMPONENTS (DVB, TIMELINE, CALENDAR, TASKS, NOTEN, MACROS, FLIP)
+   ========================================================================== */
+.dep-row {
+  padding: 10px 13px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.048); border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; min-width: 0;
+  transition: transform 0.18s var(--ease-spring), background 0.2s;
+}
+body.preset-pure .dep-row { background: #070709; }
+.dep-row:active { transform: scale(0.975); background: var(--glass-hi); }
+.dep-row.cancel { opacity: 0.48; border-style: dashed; }
+
+.line-box {
+  min-width: 42px; padding: 5px 8px; border-radius: 11px;
+  background: #ffffff; color: #000000;
+  font-size: 12.5px; font-weight: 800; text-align: center; flex-shrink: 0;
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #ffffff;
+  display: inline-block; box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+}
+
+.vp-info-box {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 2.5px solid rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  color: var(--txt-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tl-row {
+  display: grid; grid-template-columns: 78px 12px 1fr auto;
+  align-items: center; gap: 10px; padding: 10px 13px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.042); border: 1px solid var(--glass-border);
+}
+body.preset-pure .tl-row { background: #070709; }
+.tl-row.now { background: var(--glass-hi); border-color: var(--glass-border-top); box-shadow: inset 0 1px 0 var(--glass-spec-top); }
+.tl-row.past { opacity: 0.42; }
+.tl-row.cancel { opacity: 0.5; border-style: dashed; }
+.tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--txt-3); margin: 0 auto; }
+.tl-row.now .tl-dot { background: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.26); }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-wd { text-align: center; font-size: 10px; font-weight: 700; color: var(--txt-3); padding-bottom: 4px; text-transform: uppercase; }
+.cal-day {
+  min-height: 50px; padding: 6px 4px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  transition: transform 0.16s var(--ease-spring), background 0.18s;
+}
+.cal-day:active { transform: scale(0.92); }
+.cal-day.other { opacity: 0.28; }
+.cal-day.hol { border-style: dashed; border-color: rgba(255, 255, 255, 0.32); }
+.cal-day.today { border-color: rgba(255, 255, 255, 0.74); }
+.cal-day.sel { background: #ffffff; color: #000000; border-color: #ffffff; font-weight: 800; }
+.cal-dots { display: flex; gap: 3px; height: 5px; align-items: center; }
+.cal-dots i { width: 4px; height: 4px; border-radius: 50%; background: #ffffff; display: block; }
+.cal-day.sel .cal-dots i { background: #000000; }
+
+.task-item {
+  padding: 11px 13px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045); border: 1px solid var(--glass-border);
+  display: flex; align-items: flex-start; gap: 11px;
+  transition: transform 0.18s var(--ease-spring), opacity 0.25s ease;
+}
+body.preset-pure .task-item { background: #070709; }
+.task-item:active { transform: scale(0.975); }
+.task-item.prio-high { border-color: var(--glass-border-top); background: var(--glass-hi); }
+.task-item.done { opacity: 0.42; }
+.chk {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.8px solid rgba(255, 255, 255, 0.78);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 11px; font-weight: 900; margin-top: 1px;
+  transition: transform 0.24s var(--ease-spring), background 0.2s;
+}
+.task-item.done .chk { background: #ffffff; border-color: #ffffff; color: #000000; animation: chkPop 0.34s var(--ease-spring); }
+@keyframes chkPop { 0% { transform: scale(0.7); } 55% { transform: scale(1.24); } 100% { transform: scale(1); } }
+
+.tsl {
+  padding: 13px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045); border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  cursor: pointer; transition: transform 0.18s var(--ease-spring), background 0.2s;
+}
+body.preset-pure .tsl { background: #070709; }
+.tsl:active { transform: scale(0.97); background: var(--glass-hi); }
+.tsl.free { opacity: 0.38; border-style: dashed; }
+.tsl.cancel { opacity: 0.5; border-style: dashed; border-color: rgba(255, 255, 255, 0.55); }
+.tsl.sub { border-color: #ffffff; background: var(--glass-hi); }
+.tnum {
+  width: 52px; padding: 7px 4px; border-radius: 12px;
+  background: var(--pill); border: 1px solid var(--glass-border);
+  font-size: 11px; font-weight: 700; text-align: center; flex-shrink: 0;
+}
+
+.mgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.mbox { padding: 8px 4px; border-radius: 13px; background: var(--pill); border: 1px solid var(--glass-border); text-align: center; }
+.mbox.pr { background: var(--glass-hi); border-color: var(--glass-border-top); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kpi-box {
+  padding: 12px 8px; border-radius: 18px; text-align: center;
+  background: var(--pill); border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-spec-top);
+}
+.kpi-v { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.kpi-k { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--txt-3); margin-top: 4px; }
+
+/* 3D Mechanical Flip Clock */
+.fgrid { width: 100%; max-width: 480px; margin: 12px auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fcard {
+  position: relative; aspect-ratio: 1 / 1.1; border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(20,22,28,0.88) 49.4%, #000000 50%, rgba(10,12,16,0.94) 50.6%, rgba(28,30,36,0.86) 100%);
+  border: 1px solid var(--glass-border-top);
+  box-shadow: inset 0 1px 0 var(--glass-spec-top), 0 16px 38px rgba(0, 0, 0, 0.68);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.fcard::after { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: #000000; }
+.flbl { position: absolute; top: 9px; left: 11px; font-size: 9px; font-weight: 800; letter-spacing: 0.14em; color: var(--txt-3); }
+.fdig { font-size: clamp(28px, 8vw, 68px); font-weight: 800; color: #ffffff; letter-spacing: -0.03em; }
+@keyframes f3d {
+  0% { transform: perspective(520px) rotateX(0); }
+  45% { transform: perspective(520px) rotateX(-78deg); }
+  55% { transform: perspective(520px) rotateX(68deg); }
+  100% { transform: perspective(520px) rotateX(0); }
+}
+.fanim { animation: f3d 0.36s var(--ease-out); }
+
+#flipFS {
+  position: fixed; inset: 0; z-index: 320; background: #000000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+  animation: fadeIn 0.25s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Bottom-Sheet Modals */
+.mbg {
+  position: fixed; inset: 0; z-index: 210;
+  background: rgba(0, 0, 0, 0.64);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fadeIn 0.22s ease;
+}
+@media (min-width: 640px) { .mbg { align-items: center; padding: 18px; } }
+.mm {
+  width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto;
+  background: var(--glass-drawer);
+  backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(190%) brightness(1.06);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(190%) brightness(1.06);
+  border: 1px solid var(--glass-border-top);
+  box-shadow: inset 0 1px 0 var(--glass-spec-top), 0 -18px 54px rgba(0, 0, 0, 0.76);
+  border-radius: 30px 30px 0 0;
+  padding: 16px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  animation: sheetUp 0.42s var(--ease-glide);
+}
+body.preset-pure .mm { backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (min-width: 640px) { .mm { border-radius: 28px; padding: 22px; } }
+@keyframes sheetUp { from { transform: translateY(100%); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+.sheet-handle { width: 42px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.30); margin: 0 auto 12px; cursor: grab; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); left: 50%;
+  transform: translate(-50%, 18px); z-index: 380;
+  max-width: 88vw; padding: 11px 19px; border-radius: 999px;
+  background: #ffffff; color: #000000;
+  font-size: 12.5px; font-weight: 800; text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+  opacity: 0; pointer-events: none;
+  transition: transform 0.34s var(--ease-spring), opacity 0.24s ease;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body class="preset-liquid">
+
+<!-- MULTI-LAYER MONOCHROME BACKGROUND ENGINE -->
+<div class="bg-stage" aria-hidden="true">
+  <div class="bg-preset bg-liquid">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="bg-preset bg-wave"><div class="bg-wave-mesh"></div></div>
+  <div class="bg-preset bg-ambient"></div>
+  <div id="bgPhoto" class="bg-photo"></div>
+  <div class="bg-dim"></div>
+</div>
+
+<!-- TOP SHIMMER LOADER -->
+<div id="topLoader"><div id="topLoaderFill"></div></div>
+
+<!-- HIDDEN LEFT LIQUID-GLASS DRAWER BACKDROP -->
+<div id="drawerBackdrop" class="drawer-backdrop" onclick="setDrawer(false)"></div>
+
+<!-- HIDDEN LEFT LIQUID-GLASS SIDEBAR DRAWER (NO BOTTOM BAR) -->
+<aside id="drawer" class="drawer" aria-label="Hauptnavigation">
+  <div class="drawer-head">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="brand-dot">D</div>
+      <div>
+        <div style="font-size:15px;font-weight:800;letter-spacing:-0.02em">Daily Glass</div>
+        <div class="sub" style="font-size:11px" id="drawerPresetSub">Liquid Glass · Q1</div>
+      </div>
+    </div>
+    <button class="ibtn" style="width:34px;height:34px" onclick="setDrawer(false)" aria-label="Menü schließen">
+      <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <nav class="nav-list">
+    <button id="ni-heute" class="nav-item act" onclick="goTab('heute')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span>Heute</span>
+    </button>
+    <button id="ni-dvb" class="nav-item" onclick="goTab('dvb')">
+      <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M9 17l-2 3M15 17l2 3M10 2h4"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/></svg>
+      <span>DVB Live</span>
+    </button>
+    <button id="ni-plan" class="nav-item" onclick="goTab('plan')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M9 4v17M15 4v17"/></svg>
+      <span>Stundenplan Q1</span>
+    </button>
+    <button id="ni-kalender" class="nav-item" onclick="goTab('kalender')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span>Kalender</span>
+    </button>
+    <button id="ni-aufgaben" class="nav-item" onclick="goTab('aufgaben')">
+      <svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg>
+      <span>Aufgaben</span>
+      <span id="navTaskBadge" class="nav-badge hidden">0</span>
+    </button>
+    <button id="ni-noten" class="nav-item" onclick="goTab('noten')">
+      <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-6 4 3 4-7"/></svg>
+      <span>Noten & Notizen</span>
+    </button>
+    <button id="ni-ernaehrung" class="nav-item" onclick="goTab('ernaehrung')">
+      <svg viewBox="0 0 24 24"><path d="M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M18 21V3c-2.2 1-3.5 3.6-3.5 7v4H18"/></svg>
+      <span>Ernährung & Küche</span>
+    </button>
+    <button id="ni-gym" class="nav-item" onclick="goTab('gym')">
+      <svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>
+      <span>Gym</span>
+    </button>
+    <button id="ni-fokus" class="nav-item" onclick="goTab('fokus')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+      <span>3D Flip-Uhr</span>
+    </button>
+    <div class="nav-sep"></div>
+    <button id="ni-settings" class="nav-item" onclick="goTab('settings')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>Einstellungen</span>
+    </button>
+  </nav>
+</aside>
+
+<!-- MAIN APP SHELL -->
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:11px;min-width:0">
+        <button id="menuBtn" class="menu-btn" onclick="toggleDrawer()" aria-label="Navigation öffnen">
+          <span></span><span></span><span></span>
+        </button>
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <h1 class="h1" id="hdrTitle">Heute</h1>
+            <span class="bdg hi num" id="hdrKW">KW --</span>
+            <button class="bdg out num" id="hdrAB" onclick="toggleABQuick()" title="A/B-Woche umschalten">A-Woche</button>
+          </div>
+          <div class="sub" id="hdrDate" style="margin-top:1px">--</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <button class="ibtn" onclick="openCmdPalette()" title="Schnellsuche (Strg+K)" aria-label="Suche">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <button class="ibtn" onclick="openBgStudio()" title="Liquid Glass & Hintergrund" aria-label="Hintergrund-Studio">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </button>
+        <button class="ibtn" onclick="refreshAllLive()" title="DVB & VpMobil aktualisieren" aria-label="Aktualisieren">
+          <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainScroll" class="main-scroll">
+    <div class="main-inner">
+
+      <!-- ==============================================================
+           TAB 1: HEUTE (DASHBOARD OVERVIEW)
+           ============================================================== -->
+      <section id="tab-heute" class="view-sec enter">
+        <div style="padding:2px 4px 0">
+          <div style="font-size:26px;font-weight:800;letter-spacing:-0.03em" id="homeGreet">Guten Tag.</div>
+        </div>
+
+        <!-- DVB Live Strip: STRICTLY ONLY 1 NEXT DEPARTURE PER STOP -->
+        <div class="card tap stk" style="cursor:pointer" onclick="goTab('dvb')">
+          <div class="row nowrap">
+            <div>
+              <span class="lbl" style="margin-bottom:2px">DVB Live · Nächste Bahn</span>
+              <div class="h2">3 Haltestellen</div>
+            </div>
+            <div class="pills" style="flex-shrink:0" onclick="event.stopPropagation()">
+              <span class="sub num" id="homeDvbTime">--:--</span>
+              <button class="chp" onclick="loadAllDVB(true)" title="Aktualisieren">↻</button>
+              <button class="chp act" onclick="goTab('dvb')">3 Bahnen →</button>
+            </div>
+          </div>
+          <div id="homeDvbList" class="stk" style="gap:8px">
+            <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+          </div>
+        </div>
+
+        <!-- School Status Card: Unterricht heute bis HH:MM + VpMobil Hinweise -->
+        <div class="card stk">
+          <div class="row">
+            <div>
+              <span class="lbl" style="margin-bottom:3px">Stundenplan Q1 · Heute</span>
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                <span class="bdg hi num" id="homeSchoolEnd">Unterricht heute bis --:--</span>
+                <span class="bdg out" id="homeNowStatus">--</span>
+              </div>
+            </div>
+            <div class="pills">
+              <button class="chp" onclick="syncVpMobil(false)" title="VpMobil 10252109 aktualisieren">↻ VP</button>
+              <button class="chp act" onclick="goTab('plan')">Plan →</button>
+            </div>
+          </div>
+          <div id="homeVpBanner" class="sub" style="font-size:11.5px"></div>
+          <div id="homeVpInfo" class="vp-info-box hidden"></div>
+          <div id="homeNowProgWrap" class="hidden">
+            <div class="row" style="margin-bottom:5px">
+              <span class="sub" id="homeNowProgLbl">Laufende Stunde</span>
+              <span class="sub num" id="homeNowProgPct">0%</span>
+            </div>
+            <div class="ptr"><div id="homeNowProgBar" class="pfl"></div></div>
+          </div>
+          <div id="homeTimeline" class="stk" style="gap:7px"></div>
+        </div>
+
+        <!-- Upcoming Exams & Calendar Events -->
+        <div class="card stk">
+          <div class="row">
+            <div>
+              <span class="lbl" style="margin-bottom:2px">Kalender & Klausuren</span>
+              <div class="h2" id="homeCalSummary">Anstehend</div>
+            </div>
+            <div class="pills">
+              <button class="chp" onclick="openEventModal()">+ Termin</button>
+              <button class="chp act" onclick="goTab('kalender')">Kalender</button>
+            </div>
+          </div>
+          <div id="homeEventsList" class="stk" style="gap:7px"></div>
+        </div>
+
+        <!-- Open Tasks (100% Empty Start) -->
+        <div class="card stk">
+          <div class="row">
+            <div>
+              <span class="lbl" style="margin-bottom:2px">Aufgaben</span>
+              <div class="h2" id="homeTaskCount">0 offen</div>
+            </div>
+            <button class="chp" onclick="goTab('aufgaben')">Alle</button>
+          </div>
+          <form class="row nowrap" onsubmit="quickAddHomeTask(event)">
+            <input id="homeTaskInp" type="text" class="inp" placeholder="Schnell hinzufügen (z.B. Mathe S.42 morgen !!)" required>
+            <button type="submit" class="chp act" style="padding:11px 16px;font-size:15px">+</button>
+          </form>
+          <div id="homeTaskList" class="stk" style="gap:7px"></div>
+        </div>
+
+        <!-- Daily Nutrition Summary -->
+        <div class="card tap stk" style="cursor:pointer" onclick="goTab('ernaehrung');setNutriSub('log')">
+          <div class="row">
+            <div>
+              <span class="lbl" style="margin-bottom:2px">Tagesbilanz · Ernährung</span>
+              <div class="h2 num" id="homeMacroHeadline">0 / 2400 kcal</div>
+            </div>
+            <span class="chp act">Bilanz →</span>
+          </div>
+          <div id="homeMacroBars" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 2: DVB LIVE (3 DEPARTURES PER STOP + CUSTOM SEARCH)
+           ============================================================== -->
+      <section id="tab-dvb" class="view-sec hidden">
+        <div class="card row">
+          <div>
+            <div class="h2">DVB / VVO Live — Nächste 3 Bahnen</div>
+            <div class="sub num" id="dvbMeta">Auto-Refresh alle 30s</div>
+          </div>
+          <div class="pills">
+            <span class="bdg out num" id="dvbSourceBadge">--</span>
+            <button class="chp act" onclick="loadAllDVB(true)">↻ Sync</button>
+          </div>
+        </div>
+
+        <div id="dvbStopsGrid" class="stk"></div>
+
+        <div class="card stk">
+          <div class="h2">Weitere Haltestelle suchen (VVO / Dresden)</div>
+          <form class="row nowrap" onsubmit="searchCustomStop(event)">
+            <input id="customStopInp" type="text" class="inp" placeholder="z.B. Postplatz, Hauptbahnhof, Albertplatz..." required>
+            <button type="submit" class="chp act" style="padding:11px 16px">Suchen</button>
+          </form>
+          <div id="customStopResults" class="stk" style="gap:7px"></div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 3: STUNDENPLAN Q1 & VPMOBIL (PREFILLED 10252109)
+           ============================================================== -->
+      <section id="tab-plan" class="view-sec hidden">
+        <div class="card stk">
+          <div class="row">
+            <div>
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                <div class="h2">VpMobil / Stundenplan24</div>
+                <span class="bdg hi num" id="vpSchoolBadge">10252109 · Q1</span>
+              </div>
+              <div class="sub" id="vpStatus" style="margin-top:3px">Login 10252109 ist fest gespeichert — bereit zum Sync</div>
+            </div>
+            <div class="pills">
+              <button class="chp" onclick="openVpModal()">Login & Klasse</button>
+              <button class="chp act" onclick="syncVpMobil(false)">↻ Sync</button>
+            </div>
+          </div>
+
+          <div id="vpClassPickerRow" class="row hidden" style="padding-top:2px">
+            <span class="sub">Klasse / Jahrgang aus Klassen.xml:</span>
+            <select id="vpQuickClassSel" class="inp" style="width:auto;min-width:130px;padding:7px 12px;min-height:36px" onchange="changeVpClass(this.value)"></select>
+          </div>
+
+          <div id="vpLoader" class="hidden skel"></div>
+          <div id="vpExtraInfo" class="vp-info-box hidden"></div>
+          <div id="vpChangesList" class="stk" style="gap:7px"></div>
+        </div>
+
+        <div class="card stk" style="padding:13px">
+          <div class="seg-bar" data-seg="planAB">
+            <span class="seg-glider"></span>
+            <button id="abBtnA" class="seg-btn act" onclick="setAB('A')">A-Woche</button>
+            <button id="abBtnB" class="seg-btn" onclick="setAB('B')">B-Woche</button>
+          </div>
+          <div id="dayTabs" class="spills"></div>
+        </div>
+
+        <div class="sub" style="padding:0 4px">Tippe auf eine Stunde zum Bearbeiten oder für Klausur / Hausaufgabe.</div>
+        <div id="ttSlots" class="stk"></div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 4: KALENDER
+           ============================================================== -->
+      <section id="tab-kalender" class="view-sec hidden">
+        <div class="card stk">
+          <div class="row">
+            <div class="pills">
+              <button class="ibtn" style="width:34px;height:34px" onclick="shiftCalMonth(-1)">‹</button>
+              <div class="h2 num" id="calMonthLabel">--</div>
+              <button class="ibtn" style="width:34px;height:34px" onclick="shiftCalMonth(1)">›</button>
+            </div>
+            <div class="pills">
+              <button class="chp" onclick="jumpCalToday()">Heute</button>
+              <button class="chp act" onclick="openEventModal(calSelDate)">+ Termin</button>
+            </div>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+        </div>
+
+        <div class="card stk">
+          <div class="row">
+            <div class="h2" id="calDayTitle">--</div>
+            <div class="pills">
+              <button class="chp" onclick="openEventModal(calSelDate)">+ Termin</button>
+              <button class="chp" onclick="openExamModal('', calSelDate)">+ Klausur</button>
+            </div>
+          </div>
+          <div id="calDayDetails" class="stk" style="gap:7px"></div>
+        </div>
+
+        <div class="card stk">
+          <div class="row">
+            <div class="h2">Klausuren & Tests</div>
+            <button class="chp act" onclick="openExamModal('')">+ Klausur</button>
+          </div>
+          <div id="examFullList" class="stk" style="gap:7px"></div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 5: AUFGABEN (100% EMPTY START)
+           ============================================================== -->
+      <section id="tab-aufgaben" class="view-sec hidden">
+        <form class="card stk" onsubmit="addSmartTask(event)">
+          <div class="lbl" style="margin:0">Neue Aufgabe (erkennt Fach, „heute“, „morgen“, „12.12.“, „!!“)</div>
+          <div class="row nowrap">
+            <input id="tTitle" type="text" class="inp" style="font-weight:600" placeholder="z.B. Mathe S.42 morgen !!" required>
+            <button type="submit" class="chp act" style="padding:11px 16px;font-size:15px">+</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <select id="tSubj" class="inp" style="padding:9px"></select>
+            <input id="tDue" type="date" class="inp" style="padding:9px">
+          </div>
+        </form>
+
+        <div class="row">
+          <div class="seg-bar" data-seg="taskFilter" style="min-width:236px">
+            <span class="seg-glider"></span>
+            <button id="tf-open" class="seg-btn act" onclick="setTaskFilter('open')">Offen</button>
+            <button id="tf-today" class="seg-btn" onclick="setTaskFilter('today')">Heute</button>
+            <button id="tf-done" class="seg-btn" onclick="setTaskFilter('done')">Erledigt</button>
+          </div>
+          <button id="clrDoneBtn" class="chp hidden" onclick="clearDoneTasks()">Erledigte ✕</button>
+        </div>
+
+        <div id="taskList" class="stk"></div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 6: NOTEN & NOTIZEN (100% EMPTY START)
+           ============================================================== -->
+      <section id="tab-noten" class="view-sec hidden">
+        <div class="seg-bar" data-seg="notenSub">
+          <span class="seg-glider"></span>
+          <button id="nt-grades" class="seg-btn act" onclick="setNotenSub('grades')">Q1 Notenrechner (0–15)</button>
+          <button id="nt-notes" class="seg-btn" onclick="setNotenSub('notes')">Schnell-Notizen</button>
+        </div>
+
+        <div id="noten-grades" class="stk">
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-v num" id="kpiPts">--</div><div class="kpi-k">Ø Punkte</div></div>
+            <div class="kpi-box"><div class="kpi-v num" id="kpiAbi">--</div><div class="kpi-k">Abi-Schnitt</div></div>
+            <div class="kpi-box"><div class="kpi-v num" id="kpiCnt">0</div><div class="kpi-k">Noten</div></div>
+          </div>
+
+          <form class="card stk" onsubmit="addGrade(event)">
+            <div class="h2">Note eintragen (0–15 Punkte)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label class="lbl">Fach</label><select id="grSubj" class="inp"></select></div>
+              <div>
+                <label class="lbl">Art & Gewichtung</label>
+                <select id="grKind" class="inp">
+                  <option value="Klausur|2">Klausur (×2)</option>
+                  <option value="Test|1">Test (×1)</option>
+                  <option value="Vortrag|1">Vortrag (×1)</option>
+                  <option value="TÜ|1">TÜ (×1)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:100px 1fr;gap:8px">
+              <div><label class="lbl">Punkte</label><input id="grPts" type="number" min="0" max="15" step="1" class="inp num" placeholder="0–15" required></div>
+              <div><label class="lbl">Thema (optional)</label><input id="grTitle" type="text" class="inp" placeholder="z.B. Analysis Klausur"></div>
+            </div>
+            <button type="submit" class="pbtn">+ Note speichern</button>
+          </form>
+
+          <div id="gradesList" class="stk"></div>
+        </div>
+
+        <div id="noten-notes" class="stk hidden">
+          <form class="card stk" onsubmit="saveQuickNote(event)">
+            <div class="row">
+              <div class="h2" id="noteFormTitle">Neue Notiz</div>
+              <button id="noteCancelBtn" type="button" class="chp hidden" onclick="cancelNoteEdit()">Abbrechen</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 130px;gap:8px">
+              <input id="noteTitle" type="text" class="inp" placeholder="Titel..." required>
+              <select id="noteSubj" class="inp"></select>
+            </div>
+            <textarea id="noteBody" class="inp" rows="4" placeholder="Notiz, Formeln, Stichpunkte..."></textarea>
+            <button type="submit" class="pbtn" id="noteSubmitBtn">Notiz speichern</button>
+          </form>
+
+          <div id="notesList" class="stk"></div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 7: ERNÄHRUNG & KÜCHE (4 GLIDING SUB-TABS)
+           ============================================================== -->
+      <section id="tab-ernaehrung" class="view-sec hidden">
+        <div class="seg-bar" data-seg="nutriSub">
+          <span class="seg-glider"></span>
+          <button id="ns-rec" class="seg-btn act" onclick="setNutriSub('rec')">Gerichte</button>
+          <button id="ns-fri" class="seg-btn" onclick="setNutriSub('fri')">Kühlschrank</button>
+          <button id="ns-calc" class="seg-btn" onclick="setNutriSub('calc')">100g Rechner</button>
+          <button id="ns-log" class="seg-btn" onclick="setNutriSub('log')">Tagesbilanz</button>
+        </div>
+
+        <div id="nutri-rec" class="stk">
+          <input id="recQuery" type="text" class="inp" placeholder="550+ Gerichte oder Zutat suchen..." oninput="recLimit=24;renderRecipes()">
+          <div id="recCatBar" class="spills"></div>
+          <div class="row">
+            <span class="sub num" id="recCount">0 Gerichte</span>
+            <button id="recMoreBtn" class="chp hidden" onclick="recLimit+=30;renderRecipes()">+ Mehr laden</button>
+          </div>
+          <div id="recList" class="stk"></div>
+        </div>
+
+        <div id="nutri-fri" class="stk hidden">
+          <div class="card stk">
+            <div class="row">
+              <span class="lbl" style="margin:0">Zutaten im Kühlschrank (48)</span>
+              <button class="chp" style="padding:4px 10px;font-size:11px" onclick="fridgeSel=[];renderFridge()">Leeren</button>
+            </div>
+            <div id="fridgeChips" class="stk" style="gap:10px"></div>
+          </div>
+          <div id="fridgeMatches" class="stk"></div>
+        </div>
+
+        <div id="nutri-calc" class="stk hidden">
+          <div class="card stk">
+            <div class="h2">100g-Makro-Rechner (65+ Lebensmittel)</div>
+            <input id="calcFilter" type="text" class="inp" placeholder="Lebensmittel filtern..." oninput="populateCalcFoods()">
+            <select id="calcFood" class="inp" onchange="updateCalcPreview()"></select>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label class="lbl">Gramm / ml</label><input id="calcGrams" type="number" class="inp num" value="150" min="1" max="3000" oninput="syncGramSlider(this.value)"></div>
+              <div><label class="lbl">Portionen</label><input id="calcPort" type="number" step="0.5" class="inp num" value="1" min="0.5" max="10" oninput="updateCalcPreview()"></div>
+            </div>
+            <input id="calcRange" type="range" min="10" max="600" step="5" value="150" oninput="syncGramInput(this.value)">
+            <div id="calcPreview" class="mgrid"></div>
+            <button class="pbtn" onclick="logCalculatedFood()">+ Zu Heute loggen</button>
+          </div>
+        </div>
+
+        <div id="nutri-log" class="stk hidden">
+          <div class="card stk">
+            <div class="row">
+              <div class="h2">Tagesbilanz heute</div>
+              <span class="sub num" id="macroTotals">0 / 2400 kcal</span>
+            </div>
+            <div id="macroBars" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding-top:4px">
+              <div><label class="lbl">Ziel kcal</label><input id="quickKcalGoal" type="number" class="inp num"></div>
+              <div><label class="lbl">Ziel Protein (g)</label><input id="quickProtGoal" type="number" class="inp num"></div>
+              <button class="chp act" style="height:43px" onclick="saveQuickGoals()">Setzen</button>
+            </div>
+          </div>
+
+          <div class="card stk">
+            <div class="h2">Heute gegessen</div>
+            <div id="todayMealsList" class="stk"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 8: GYM (100% EMPTY START + WEBAUDIO REST TIMER)
+           ============================================================== -->
+      <section id="tab-gym" class="view-sec hidden">
+        <div class="card stk">
+          <div class="row">
+            <div class="h2">Workout starten</div>
+            <span class="bdg hi num" id="restBadge">Pause: aus</span>
+          </div>
+          <div class="spills">
+            <button class="chp" onclick="startRestTimer(30)">30s</button>
+            <button class="chp" onclick="startRestTimer(60)">60s</button>
+            <button class="chp" onclick="startRestTimer(90)">90s</button>
+            <button class="chp" onclick="startRestTimer(120)">120s</button>
+            <button class="chp" onclick="startRestTimer(180)">180s</button>
+            <button class="chp" onclick="stopRestTimer()">Stop</button>
+          </div>
+          <input id="gName" type="text" class="inp" style="font-weight:600" placeholder="Workout-Name (z.B. Push, Pull, Leg Day)">
+          <input id="gEx" type="text" class="inp" placeholder="Eigene Übung eintippen (z.B. Bankdrücken)">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px">
+            <div><label class="lbl">Sätze</label><input id="gSets" type="number" class="inp num" value="3" min="1"></div>
+            <div><label class="lbl">Wdh.</label><input id="gReps" type="number" class="inp num" value="10" min="1"></div>
+            <div><label class="lbl">kg</label><input id="gKg" type="number" step="0.5" class="inp num" placeholder="0"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="sbtn" onclick="addDraftExercise()">+ Übung hinzufügen</button>
+            <button class="pbtn" onclick="saveWorkout()">Workout speichern</button>
+          </div>
+          <div id="gymDraftList" class="stk"></div>
+        </div>
+
+        <div class="card stk">
+          <div class="h2">Trainingsverlauf</div>
+          <div id="gymHistory" class="stk"></div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 9: 3D FLIP-UHR & FOKUS
+           ============================================================== -->
+      <section id="tab-fokus" class="view-sec hidden">
+        <div class="card stk">
+          <div class="row">
+            <div>
+              <div class="h2">3D Flip-Uhr & Pomodoro</div>
+              <div class="sub" id="pomoStatus">Standby-Uhrzeit</div>
+            </div>
+            <button class="chp" onclick="openFlipFS()">⛶ Vollbild</button>
+          </div>
+
+          <div class="seg-bar" data-seg="flipMode">
+            <span class="seg-glider"></span>
+            <button id="fm-clock" class="seg-btn act" onclick="setFlipMode('clock')">Live-Uhrzeit</button>
+            <button id="fm-pomo" class="seg-btn" onclick="setFlipMode('pomo')">Pomodoro-Fokus</button>
+          </div>
+
+          <div class="fgrid">
+            <div id="fcH" class="fcard"><span class="flbl">STD</span><span id="fdH" class="fdig num">00</span></div>
+            <div id="fcM" class="fcard"><span class="flbl">MIN</span><span id="fdM" class="fdig num">00</span></div>
+            <div id="fcS" class="fcard"><span class="flbl">SEK</span><span id="fdS" class="fdig num">00</span></div>
+          </div>
+
+          <div id="pomoControls" class="hidden stk">
+            <div class="row">
+              <div class="pills">
+                <button class="chp" onclick="setPomoPreset(25,5)">25 / 5</button>
+                <button class="chp" onclick="setPomoPreset(50,10)">50 / 10</button>
+                <button class="chp" onclick="setPomoPreset(15,3)">15 / 3</button>
+              </div>
+              <div class="pills">
+                <button id="pomoToggleBtn" class="chp act" onclick="togglePomo()">▶ Start</button>
+                <button class="chp" onclick="resetPomo()">↺</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+              <div><label class="lbl">Fokus (Min)</label><input id="pomoCustW" type="number" class="inp num" value="25" min="1" max="180"></div>
+              <div><label class="lbl">Pause (Min)</label><input id="pomoCustB" type="number" class="inp num" value="5" min="1" max="60"></div>
+              <button class="chp act" style="height:43px" onclick="applyCustomPomo()">Setzen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           TAB 10: EINSTELLUNGEN (LIQUID GLASS STUDIO + VPMOBIL + BACKUP)
+           ============================================================== -->
+      <section id="tab-settings" class="view-sec hidden">
+        <div class="card stk">
+          <div class="row">
+            <div>
+              <div class="h2">Liquid Glass & Hintergrund-Studio</div>
+              <div class="sub">Presets, eigenes Foto & Live-Regler</div>
+            </div>
+            <span class="bdg out" id="bgPhotoStatus">Kein Foto</span>
+          </div>
+
+          <div class="preset-grid">
+            <button type="button" class="preset-btn" data-preset="liquid" onclick="setPreset('liquid')">
+              <span style="font-size:18px">💧</span><span style="font-size:12px">Liquid Glass</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="wave" onclick="setPreset('wave')">
+              <span style="font-size:18px">〰</span><span style="font-size:12px">Silber-Welle</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="ambient" onclick="setPreset('ambient')">
+              <span style="font-size:18px">◐</span><span style="font-size:12px">OLED Ambient</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="pure" onclick="setPreset('pure')">
+              <span style="font-size:18px">◼</span><span style="font-size:12px">Pure OLED</span>
+            </button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+            <label class="pbtn" style="cursor:pointer;display:block">
+              Eigenes Hintergrundbild wählen
+              <input type="file" accept="image/*" class="hidden" onchange="handleBgUpload(event)">
+            </label>
+            <button type="button" class="sbtn" style="width:auto;padding:11px 16px" onclick="clearBgPhoto()">Entfernen</button>
+          </div>
+
+          <div class="stk" style="gap:10px;padding-top:4px">
+            <div>
+              <div class="row"><span class="lbl" style="margin:0">Abdunklung</span><span class="sub num" id="lblDim">42%</span></div>
+              <input id="slDim" type="range" min="0" max="85" step="1" value="42" oninput="setBgDim(this.value)">
+            </div>
+            <div>
+              <div class="row"><span class="lbl" style="margin:0">Hintergrund-Blur</span><span class="sub num" id="lblBlur">0 px</span></div>
+              <input id="slBlur" type="range" min="0" max="30" step="1" value="0" oninput="setBgBlur(this.value)">
+            </div>
+            <div>
+              <div class="row"><span class="lbl" style="margin:0">Liquid-Glass-Intensität</span><span class="sub num" id="lblGlass">80%</span></div>
+              <input id="slGlass" type="range" min="15" max="100" step="1" value="80" oninput="setGlassIntensity(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stk">
+            <div class="h2">Schule, Backend & Ziele</div>
+            <div>
+              <label class="lbl">Schulwoche (A/B)</label>
+              <div class="seg-bar" data-seg="cfgAB">
+                <span class="seg-glider"></span>
+                <button id="cfgAbA" type="button" class="seg-btn" onclick="setAB('A')">A-Woche</button>
+                <button id="cfgAbB" type="button" class="seg-btn" onclick="setAB('B')">B-Woche</button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl">Netlify Backend Base-URL (für Live-Sync)</label>
+              <input id="cfgBaseUrl" type="url" class="inp" placeholder="https://dein-planer.netlify.app">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label class="lbl">Kalorien (kcal)</label><input id="cfgKcal" type="number" class="inp num"></div>
+              <div><label class="lbl">Protein (g)</label><input id="cfgProt" type="number" class="inp num"></div>
+              <div><label class="lbl">Carbs (g)</label><input id="cfgCarb" type="number" class="inp num"></div>
+              <div><label class="lbl">Fett (g)</label><input id="cfgFat" type="number" class="inp num"></div>
+            </div>
+            <button class="pbtn" onclick="saveSettings()">Speichern</button>
+          </div>
+
+          <div class="card stk">
+            <div class="row">
+              <div class="h2">VpMobil / Stundenplan24</div>
+              <span class="bdg hi num">Fest vorbelegt</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label class="lbl">Schulnummer</label><input id="vpSchool" type="text" inputmode="numeric" class="inp num" value="10252109"></div>
+              <div><label class="lbl">Klasse / Jahrgang</label><input id="vpClass" type="text" class="inp" value="Q1"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label class="lbl">Benutzer</label><input id="vpUser" type="text" class="inp" value="schueler"></div>
+              <div><label class="lbl">Passwort</label><input id="vpPass" type="text" class="inp" value="S6n8271"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="sbtn" onclick="saveVpCfgOnly();toast('VpMobil gespeichert')">Speichern</button>
+              <button class="pbtn" onclick="saveVpCfgOnly();syncVpMobil(false)">Speichern & Sync</button>
+            </div>
+            <button class="sbtn" onclick="restoreDefaultVpLogin()">Standard-Login (10252109) wiederherstellen</button>
+          </div>
+        </div>
+
+        <div class="card stk">
+          <div class="h2">Datensicherung (JSON)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <button class="sbtn" onclick="exportBackup()">Datei Export</button>
+            <button class="sbtn" onclick="copyBackupText()">Kopieren</button>
+            <label class="sbtn" style="cursor:pointer">JSON Import<input type="file" accept=".json" class="hidden" onchange="importBackup(event)"></label>
+          </div>
+          <textarea id="backupPasteArea" class="inp hidden" rows="4" placeholder="JSON hier einfügen..."></textarea>
+          <button id="backupApplyBtn" class="pbtn hidden" onclick="applyPastedBackup()">Eingefügtes JSON laden</button>
+          <button class="sbtn" onclick="toggleEl('resetConfirmBox')">Alle Daten zurücksetzen</button>
+          <div id="resetConfirmBox" class="hidden card" style="border-color:#ffffff">
+            <div class="sub" style="color:#ffffff;margin-bottom:10px">Wirklich alle lokalen Daten unwiderruflich löschen?</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="sbtn" onclick="toggleEl('resetConfirmBox')">Abbrechen</button>
+              <button class="pbtn" onclick="doResetAll()">Löschen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- FULLSCREEN OLED 3D FLIP CLOCK -->
+<div id="flipFS" class="hidden" onclick="closeFlipFS()">
+  <div style="width:100%;max-width:560px">
+    <div style="text-align:center;color:var(--txt-3);font-size:13px;font-weight:600;margin-bottom:16px" id="fsDate">--</div>
+    <div class="fgrid">
+      <div class="fcard"><span class="flbl">STD</span><span id="fsH" class="fdig num">00</span></div>
+      <div class="fcard"><span class="flbl">MIN</span><span id="fsM" class="fdig num">00</span></div>
+      <div class="fcard"><span class="flbl">SEK</span><span id="fsS" class="fdig num">00</span></div>
+    </div>
+    <div style="text-align:center;color:var(--txt-3);font-size:12px;margin-top:18px">Tippen zum Schließen</div>
+  </div>
+</div>
+
+<!-- MODAL: GLOBAL QUICK SEARCH / COMMAND PALETTE (CTRL+K) -->
+<div id="cmdModal" class="mbg hidden" onclick="if(event.target===this)closeModal('cmdModal')">
+  <div class="mm stk">
+    <div class="sheet-handle" onclick="closeModal('cmdModal')"></div>
+    <div class="row">
+      <div class="h2">Schnellsuche</div>
+      <span class="bdg out">Strg + K</span>
+    </div>
+    <input id="cmdInp" type="search" class="inp" placeholder="Rezepte, Fächer, Aufgaben, Termine, Notizen, DVB..." oninput="renderCmdResults()" autocomplete="off">
+    <div id="cmdResults" class="stk" style="max-height:54vh;overflow-y:auto;gap:6px"></div>
+  </div>
+</div>
+
+<!-- MODAL: VPMOBIL LOGIN & KLASSENWAHL -->
+<div id="vpModal" class="mbg hidden" onclick="if(event.target===this)closeModal('vpModal')">
+  <div class="mm stk">
+    <div class="sheet-handle" onclick="closeModal('vpModal')"></div>
+    <div class="row">
+      <div>
+        <div class="h2">VpMobil / Stundenplan24 Login</div>
+        <div class="sub">Fest vorbelegt mit 10252109 / schueler</div>
+      </div>
+      <button class="ibtn" style="width:34px;height:34px" onclick="closeModal('vpModal')">✕</button>
+    </div>
+    <form class="stk" onsubmit="saveVpModal(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label class="lbl">Schulnummer</label><input id="mVpSchool" type="text" inputmode="numeric" class="inp num" required></div>
+        <div><label class="lbl">Klasse / Jahrgang</label><input id="mVpClass" type="text" class="inp" list="vpClassesDatalist" required></div>
+      </div>
+      <datalist id="vpClassesDatalist"></datalist>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label class="lbl">Benutzer</label><input id="mVpUser" type="text" class="inp" required></div>
+        <div><label class="lbl">Passwort</label><input id="mVpPass" type="text" class="inp" required></div>
+      </div>
+      <div id="mVpClassesPills" class="spills"></div>
+      <button type="submit" class="pbtn">Speichern & Synchronisieren</button>
+      <button type="button" class="sbtn" onclick="restoreDefaultVpLogin(true)">Standard-Login (10252109) wiederherstellen</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: LIQUID GLASS & BACKGROUND STUDIO -->
+<div id="bgStudioModal" class="mbg hidden" onclick="if(event.target===this)closeModal('bgStudioModal')">
+  <div class="mm stk">
+    <div class="sheet-handle" onclick="closeModal('bgStudioModal')"></div>
+    <div class="row">
+      <div>
+        <div class="h2">Liquid Glass & Hintergrund</div>
+        <div class="sub">Änderungen wirken sofort live</div>
+      </div>
+      <button class="ibtn" style="width:34px;height:34px" onclick="closeModal('bgStudioModal')">✕</button>
+    </div>
+
+    <div class="preset-grid">
+      <button type="button" class="preset-btn" data-preset="liquid" onclick="setPreset('liquid')">
+        <span style="font-size:18px">💧</span><span style="font-size:11.5px">Liquid Glass</span>
+      </button>
+      <button type="button" class="preset-btn" data-preset="wave" onclick="setPreset('wave')">
+        <span style="font-size:18px">〰</span><span style="font-size:11.5px">Silber-Welle</span>
+      </button>
+      <button type="button" class="preset-btn" data-preset="ambient" onclick="setPreset('ambient')">
+        <span style="font-size:18px">◐</span><span style="font-size:11.5px">OLED Ambient</span>
+      </button>
+      <button type="button" class="preset-btn" data-preset="pure" onclick="setPreset('pure')">
+        <span style="font-size:18px">◼</span><span style="font-size:11.5px">Pure OLED</span>
+      </button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+      <label class="pbtn" style="cursor:pointer;display:block">
+        Foto vom Gerät wählen
+        <input type="file" accept="image/*" class="hidden" onchange="handleBgUpload(event)">
+      </label>
+      <button type="button" class="sbtn" style="width:auto;padding:11px 14px" onclick="clearBgPhoto()">Entfernen</button>
+    </div>
+
+    <div class="stk" style="gap:10px">
+      <div>
+        <div class="row"><span class="lbl" style="margin:0">Abdunklung</span><span class="sub num" id="mLblDim">42%</span></div>
+        <input id="mSlDim" type="range" min="0" max="85" step="1" value="42" oninput="setBgDim(this.value)">
+      </div>
+      <div>
+        <div class="row"><span class="lbl" style="margin:0">Hintergrund-Blur</span><span class="sub num" id="mLblBlur">0 px</span></div>
+        <input id="mSlBlur" type="range" min="0" max="30" step="1" value="0" oninput="setBgBlur(this.value)">
+      </div>
+      <div>
+        <div class="row"><span class="lbl" style="margin:0">Liquid-Glass-Intensität</span><span class="sub num" id="mLblGlass">80%</span></div>
+        <input id="mSlGlass" type="range" min="15" max="100" step="1" value="80" oninput="setGlassIntensity(this.value)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LESSON EDIT -->
+<div id="lessonModal" class="mbg hidden" onclick="if(event.target===this)closeModal('lessonModal')">
+  <div class="mm stk">
+    <div class="sheet-handle" onclick="closeModal('lessonModal')"></div>
+    <div class="row">
+      <div class="h2" id="lmTitle">Stunde bearbeiten</div>
+      <button class="ibtn" style="width:34px;height:34px" onclick="closeModal('lessonModal')">✕</button>
+    </div>
+    <form class="stk" onsubmit="saveLessonEdit(event)">
+      <div><label class="lbl">Fach (leer = Freistunde)</label><input id="lmSubj" type="text" class="inp" placeholder="z.B. Mathematik"></div>
+      <div><label class="lbl">Raum (optional)</label><input id="lmRoom" type="text" class="inp" placeholder="z.B. 204"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="button" class="sbtn" onclick="openTaskFromLesson()">+ Hausaufgabe</button>
+        <button type="button" class="sbtn" onclick="openExamFromLesson()">+ Klausur / Test</button>
+      </div>
+      <button type="submit" class="pbtn">Speichern</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: EVENT -->
+<div id="eventModal" class="mbg hidden" onclick="if(event.target===this)closeModal('eventModal')">
+  <div class="mm stk">
+    <div class="sheet-handle" onclick="closeModal('eventModal')"></div>
+    <div class="row">
+      <div class="h2">Neuer Termin</div>
+      <button class="ibtn" style="width:34px;height:34px" onclick="closeModal('eventModal')">✕</button>
+    </div>
+    <form class="stk" onsubmit="saveEvent(event)">
+      <div><label class="lbl">Titel</label><input id="evTitle" type="text" class="inp" placeholder="z.B. Arzt, Training, Treffen..." required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label class="lbl">Datum</label><input id="evDate" type="date" class="inp" required></div>
+        <div><label class="lbl">Uhrzeit</label><input id="evTime" type="time" class="inp" value="16:00"></div>
+      </div>
+      <div><label class="lbl">Ort / Notiz</label><input id="evLoc" type="text" class="inp" placeholder="z.B. Dresden"></div>
+      <button type="submit" class="pbtn">Speichern</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: EXAM / HA -->
+<div id="examModal" class="mbg hidden" onclick="if(event.target===this)closeModal('examModal')">
+  <div class="mm stk">
+    <div class="sheet-handle" onclick="closeModal('examModal')"></div>
+    <div class="row">
+      <div class="h2">Klausur / Test / HA</div>
+      <button class="ibtn" style="width:34px;height:34px" onclick="closeModal('examModal')">✕</button>
+    </div>
+    <form class="stk" onsubmit="saveExam(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <select id="exType" class="inp"><option value="Klausur">Klausur</option><option value="Test">Test</option><option value="HA">Hausaufgabe</option></select>
+        <select id="exSubj" class="inp"></select>
+      </div>
+      <input id="exTitle" type="text" class="inp" placeholder="Thema / Beschreibung..." required>
+      <input id="exDate" type="date" class="inp" required>
+      <button type="submit" class="pbtn">Speichern</button>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* ==========================================================================
+   1. CORE STATE, HARDCODED VPMOBIL CREDENTIALS & UTILITIES
+   ========================================================================== */
+const STORE_KEY = 'daily_glass_allinone_v9';
+const PHOTO_KEY = 'daily_glass_photo_v9';
+const VVO_API = 'https://webapi.vvo-online.de';
+
+/* Fest eingebaute VpMobil / stundenplan24.de Zugangsdaten */
+const VP_DEFAULT = {
+  school: '10252109',
+  user: 'schueler',
+  pass: 'S6n8271',
+  cls: 'Q1'
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const todayISO = () => isoDate(new Date());
+const parseISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const diffDays = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+const fmtShortDate = s => s ? (s === todayISO() ? 'Heute' : s.split('-').reverse().slice(0, 2).join('.') + '.') : '';
+const toggleEl = id => $(id)?.classList.toggle('hidden');
+const openModal = id => $(id)?.classList.remove('hidden');
+const closeModal = id => $(id)?.classList.add('hidden');
+const setTopLoad = on => $('topLoader')?.classList.toggle('on', on);
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._tT);
+  window._tT = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.16, 0.32].forEach((t, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = [680, 880, 1120][i];
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.14);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.16);
+    });
+  } catch (e) {}
+}
+
+function getISOWeek(d = new Date()) {
+  const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+  return Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+}
+
+function greetingText() {
+  const h = new Date().getHours();
+  if (h < 5) return 'Gute Nacht.';
+  if (h < 11) return 'Guten Morgen.';
+  if (h < 14) return 'Mahlzeit.';
+  if (h < 18) return 'Guten Tag.';
+  return 'Guten Abend.';
+}
+
+/* 3 Preset Dresden Stops + Direction Filters */
+const FIXED_DVB_STOPS = [
+  { key: 'waldschloesschen', name: 'Waldschlösschen', targetDir: 'Bühlau', dirRegex: /bühlau|ullersdorf|weißig|gönnsdorf|schullwitz/i, fallbackId: '33000249' },
+  { key: 'ullersdorfer', name: 'Ullersdorfer Platz', targetDir: 'Fernsehturm', dirRegex: /fernsehturm|pappritz|bühlau|pillnitz|weißig/i, fallbackId: '33000237' },
+  { key: 'rochwitzer', name: 'Rochwitzer Weg', targetDir: 'Löbtau', dirRegex: /löbtau|postplatz|pirnaischer|hauptbahnhof|südvorstadt|cotta|leutewitz|coschütz|plauen/i, fallbackId: '33000245' }
+];
+
+const SUBJECT_LIST = ['Deutsch', 'Mathematik', 'Englisch', 'Informatik', 'Physik', 'Geschichte', 'Sport', 'Kunst', 'Biologie', 'Religion', 'GRW', 'Darstellendes Spiel'];
+const PERIODS = [
+  { p: 1, label: '1.–2.', startStr: '08:00', endStr: '09:30', start: 480, end: 570 },
+  { p: 2, label: '3.–4.', startStr: '10:00', endStr: '11:30', start: 600, end: 690 },
+  { p: 3, label: '5.–6.', startStr: '11:40', endStr: '13:10', start: 700, end: 790 },
+  { p: 4, label: '7.–8.', startStr: '14:00', endStr: '15:30', start: 840, end: 930 }
+];
+const DAYS_DE = ['', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
+const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const HOLIDAYS = [
+  { name: 'Herbstferien', start: '2026-10-12', end: '2026-10-23' },
+  { name: 'Buß- und Bettag', start: '2026-11-18', end: '2026-11-18' },
+  { name: 'Weihnachtsferien', start: '2026-12-22', end: '2027-01-02' }
+];
+const holidayOn = ds => HOLIDAYS.find(h => ds >= h.start && ds <= h.end);
+
+function defaultSchedule() {
+  const mk = (s, r = '') => ({ subj: s, room: r });
+  return {
+    A: {
+      1: [mk('Deutsch'), mk(''), mk('Mathematik'), mk('Informatik')],
+      2: [mk('Physik'), mk('Englisch'), mk('Geschichte'), mk('Sport')],
+      3: [mk('Englisch'), mk('Kunst'), mk('Biologie'), mk('')],
+      4: [mk('Religion'), mk('Mathematik'), mk('GRW'), mk('')],
+      5: [mk('Deutsch'), mk('Englisch'), mk('Darstellendes Spiel'), mk('')]
+    },
+    B: {
+      1: [mk('Deutsch'), mk(''), mk('Mathematik'), mk('Informatik')],
+      2: [mk('Physik'), mk('Englisch'), mk('Geschichte'), mk('Sport')],
+      3: [mk('Englisch'), mk('Kunst'), mk('Biologie'), mk('')],
+      4: [mk('Religion'), mk('Mathematik'), mk('GRW'), mk('')],
+      5: [mk('Deutsch'), mk('Mathematik'), mk('Darstellendes Spiel'), mk('')]
+    }
+  };
+}
+
+function defaultState() {
+  return {
+    tasks: [],     // 100% empty start
+    events: [],    // 100% empty start
+    exams: [],     // 100% empty start
+    grades: [],    // 100% empty start
+    notes: [],     // 100% empty start
+    gymLogs: [],   // 100% empty start
+    favRecipes: [],
+    mealsByDate: {},
+    schedule: defaultSchedule(),
+    dvb: {
+      stopIds: {},
+      filterMode: { waldschloesschen: 'dir', ullersdorfer: 'dir', rochwitzer: 'dir' },
+      depsByKey: { waldschloesschen: [], ullersdorfer: [], rochwitzer: [] },
+      errorsByKey: {},
+      lastSync: '',
+      lastSource: ''
+    },
+    vp: {
+      school: VP_DEFAULT.school,
+      user: VP_DEFAULT.user,
+      pass: VP_DEFAULT.pass,
+      cls: VP_DEFAULT.cls,
+      classes: [],
+      changes: [],
+      infos: [],
+      lastSync: '',
+      statusMsg: ''
+    },
+    settings: {
+      preset: 'liquid',
+      bgDim: 42,
+      bgBlur: 0,
+      glassInt: 80,
+      abWeek: getISOWeek() % 2 === 0 ? 'B' : 'A',
+      baseUrl: '',
+      kcalGoal: 2400,
+      protGoal: 160,
+      carbGoal: 260,
+      fatGoal: 75
+    }
+  };
+}
+
+let state = defaultState();
+let curTab = 'heute';
+let nutriSub = 'rec';
+let notenSub = 'grades';
+let taskFilter = 'open';
+let curDay = (new Date().getDay() >= 1 && new Date().getDay() <= 5) ? new Date().getDay() : 1;
+let calMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let calSelDate = todayISO();
+let editLessonTarget = null;
+let editNoteId = '';
+let gymDraft = [];
+let restEnd = 0;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      const d = defaultState();
+      const vpMerged = { ...d.vp, ...(p.vp || {}) };
+      if (!vpMerged.school) vpMerged.school = VP_DEFAULT.school;
+      if (!vpMerged.user) vpMerged.user = VP_DEFAULT.user;
+      if (!vpMerged.pass) vpMerged.pass = VP_DEFAULT.pass;
+      if (!vpMerged.cls) vpMerged.cls = VP_DEFAULT.cls;
+      if (!Array.isArray(vpMerged.classes)) vpMerged.classes = [];
+      if (!Array.isArray(vpMerged.infos)) vpMerged.infos = [];
+
+      state = {
+        ...d, ...p,
+        schedule: p.schedule || d.schedule,
+        favRecipes: Array.isArray(p.favRecipes) ? p.favRecipes : [],
+        grades: Array.isArray(p.grades) ? p.grades : [],
+        notes: Array.isArray(p.notes) ? p.notes : [],
+        dvb: {
+          ...d.dvb, ...(p.dvb || {}),
+          stopIds: { ...d.dvb.stopIds, ...(p.dvb?.stopIds || {}) },
+          filterMode: { ...d.dvb.filterMode, ...(p.dvb?.filterMode || {}) },
+          depsByKey: { ...d.dvb.depsByKey, ...(p.dvb?.depsByKey || {}) }
+        },
+        vp: vpMerged,
+        settings: { ...d.settings, ...(p.settings || {}) }
+      };
+    }
+  } catch (e) {}
+}
+function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+function populateSubjectSelects() {
+  const optsAll = SUBJECT_LIST.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  const optsAuto = `<option value="">Fach (auto)</option>${optsAll}`;
+  const optsOpt = `<option value="">Kein Fach</option>${optsAll}`;
+  if ($('tSubj')) $('tSubj').innerHTML = optsAuto;
+  if ($('exSubj')) $('exSubj').innerHTML = optsAll;
+  if ($('grSubj')) $('grSubj').innerHTML = optsAll;
+  if ($('noteSubj')) $('noteSubj').innerHTML = optsOpt;
+}
+
+/* ==========================================================================
+   2. INTERACTIVE POINTER/TOUCH LIQUID GLASS SHEEN TRACKING
+   ========================================================================== */
+(() => {
+  let activeCard = null;
+  const moveSheen = (clientX, clientY, target) => {
+    const card = target?.closest?.('.card');
+    if (activeCard && activeCard !== card) activeCard.classList.remove('sheen-on');
+    activeCard = card;
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${Math.round(clientX - r.left)}px`);
+    card.style.setProperty('--my', `${Math.round(clientY - r.top)}px`);
+    card.classList.add('sheen-on');
+  };
+  document.addEventListener('pointermove', e => moveSheen(e.clientX, e.clientY, e.target), { passive: true });
+  document.addEventListener('pointerdown', e => moveSheen(e.clientX, e.clientY, e.target), { passive: true });
+  document.addEventListener('pointerup', () => {
+    if (activeCard) setTimeout(() => activeCard?.classList.remove('sheen-on'), 220);
+  }, { passive: true });
+})();
+
+/* ==========================================================================
+   3. LIQUID GLASS & CUSTOM WALLPAPER STUDIO
+   ========================================================================== */
+const PRESET_LABELS = { liquid: 'Liquid Glass', wave: 'Silber-Welle', ambient: 'OLED Ambient', pure: 'Pure OLED' };
+
+function applyVisuals() {
+  const s = state.settings;
+  const preset = PRESET_LABELS[s.preset] ? s.preset : 'liquid';
+  document.body.classList.remove('preset-liquid', 'preset-wave', 'preset-ambient', 'preset-pure');
+  document.body.classList.add('preset-' + preset);
+
+  let photo = '';
+  try { photo = localStorage.getItem(PHOTO_KEY) || ''; } catch (e) {}
+  const bgPhotoEl = $('bgPhoto');
+  if (photo) {
+    bgPhotoEl.style.backgroundImage = `url("${photo}")`;
+    document.body.classList.add('has-photo');
+  } else {
+    bgPhotoEl.style.backgroundImage = '';
+    document.body.classList.remove('has-photo');
+  }
+
+  const dimVal = Math.min(85, Math.max(0, Number(s.bgDim ?? 42)));
+  const blurVal = Math.min(30, Math.max(0, Number(s.bgBlur ?? 0)));
+  const glassVal = Math.min(100, Math.max(15, Number(s.glassInt ?? 80)));
+  const root = document.documentElement.style;
+
+  root.setProperty('--bg-dim', (dimVal / 100).toFixed(2));
+  root.setProperty('--bg-blur', `${blurVal}px`);
+
+  if (preset !== 'pure' || photo) {
+    const f = glassVal / 100;
+    root.setProperty('--glass-blur', `${Math.round(12 + f * 28)}px`);
+    root.setProperty('--glass-bg', `rgba(255, 255, 255, ${(0.032 + f * 0.078).toFixed(3)})`);
+    root.setProperty('--glass-hi', `rgba(255, 255, 255, ${(0.075 + f * 0.115).toFixed(3)})`);
+    root.setProperty('--glass-border', `rgba(255, 255, 255, ${(0.08 + f * 0.15).toFixed(3)})`);
+    root.setProperty('--glass-border-top', `rgba(255, 255, 255, ${(0.16 + f * 0.28).toFixed(3)})`);
+    root.setProperty('--glass-spec-top', `rgba(255, 255, 255, ${(0.12 + f * 0.25).toFixed(3)})`);
+    root.setProperty('--glass-sheen', (0.05 + f * 0.13).toFixed(3));
+  } else {
+    ['--glass-blur', '--glass-bg', '--glass-hi', '--glass-border', '--glass-border-top', '--glass-spec-top', '--glass-sheen']
+      .forEach(v => root.removeProperty(v));
+  }
+
+  if ($('drawerPresetSub')) $('drawerPresetSub').textContent = `${photo ? 'Eigenes Foto' : PRESET_LABELS[preset]} · ${state.vp.cls || 'Q1'}`;
+  if ($('bgPhotoStatus')) $('bgPhotoStatus').textContent = photo ? 'Foto aktiv' : 'Kein Foto';
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('act', b.dataset.preset === preset));
+  ['slDim', 'mSlDim'].forEach(id => { if ($(id)) $(id).value = dimVal; });
+  ['lblDim', 'mLblDim'].forEach(id => { if ($(id)) $(id).textContent = `${dimVal}%`; });
+  ['slBlur', 'mSlBlur'].forEach(id => { if ($(id)) $(id).value = blurVal; });
+  ['lblBlur', 'mLblBlur'].forEach(id => { if ($(id)) $(id).textContent = `${blurVal} px`; });
+  ['slGlass', 'mSlGlass'].forEach(id => { if ($(id)) $(id).value = glassVal; });
+  ['lblGlass', 'mLblGlass'].forEach(id => { if ($(id)) $(id).textContent = `${glassVal}%`; });
+}
+
+function setPreset(p) { if (!PRESET_LABELS[p]) return; state.settings.preset = p; saveState(); applyVisuals(); toast(`Design: ${PRESET_LABELS[p]}`); }
+function setBgDim(v) { state.settings.bgDim = Number(v); saveState(); applyVisuals(); }
+function setBgBlur(v) { state.settings.bgBlur = Number(v); saveState(); applyVisuals(); }
+function setGlassIntensity(v) { state.settings.glassInt = Number(v); saveState(); applyVisuals(); }
+function openBgStudio() { applyVisuals(); openModal('bgStudioModal'); }
+
+function handleBgUpload(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  setTopLoad(true);
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const MAX = 1440;
+        let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (w > MAX || h > MAX) {
+          if (w >= h) { h = Math.round(h * (MAX / w)); w = MAX; }
+          else { w = Math.round(w * (MAX / h)); h = MAX; }
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        localStorage.setItem(PHOTO_KEY, cv.toDataURL('image/jpeg', 0.82));
+        if (state.settings.preset === 'pure') state.settings.preset = 'liquid';
+        saveState(); applyVisuals(); toast('Hintergrundbild gespeichert');
+      } catch (err) {
+        toast('Bild zu groß — bitte kleineres Foto wählen');
+      } finally {
+        setTopLoad(false); e.target.value = '';
+      }
+    };
+    img.onerror = () => { setTopLoad(false); toast('Bild konnte nicht geladen werden'); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function clearBgPhoto() { try { localStorage.removeItem(PHOTO_KEY); } catch (e) {} applyVisuals(); toast('Foto entfernt'); }
+
+/* ==========================================================================
+   4. GLIDING LIQUID-GLASS SEGMENT INDICATORS & DRAWER NAVIGATION
+   ========================================================================== */
+function syncSegGliders() {
+  document.querySelectorAll('.seg-bar').forEach(bar => {
+    const glider = bar.querySelector('.seg-glider');
+    const act = bar.querySelector('.seg-btn.act');
+    if (!glider || !act || !act.offsetWidth) return;
+    glider.style.width = `${act.offsetWidth}px`;
+    glider.style.transform = `translate3d(${act.offsetLeft}px, 0, 0)`;
+  });
+}
+window.addEventListener('resize', () => requestAnimationFrame(syncSegGliders));
+
+function setDrawer(open) {
+  $('drawer').classList.toggle('open', open);
+  $('drawerBackdrop').classList.toggle('open', open);
+  $('menuBtn').classList.toggle('open', open);
+}
+function toggleDrawer() { setDrawer(!$('drawer').classList.contains('open')); }
+
+/* Edge-Swipe Gesture from Left Screen Edge + Swipe Left to Close */
+(() => {
+  let sx = 0, sy = 0, tracking = false;
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    tracking = $('drawer').classList.contains('open') || sx <= 30;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!tracking || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const isOpen = $('drawer').classList.contains('open');
+    if (!isOpen && dx > 46 && sx <= 30) setDrawer(true);
+    else if (isOpen && dx < -46) setDrawer(false);
+  }, { passive: true });
+})();
+
+function goTab(t) {
+  curTab = t;
+  const titles = {
+    heute: 'Heute', dvb: 'DVB Live', plan: 'Stundenplan Q1', kalender: 'Kalender',
+    aufgaben: 'Aufgaben', noten: 'Noten & Notizen', ernaehrung: 'Ernährung',
+    gym: 'Gym', fokus: '3D Flip-Uhr', settings: 'Einstellungen'
+  };
+  $('hdrTitle').textContent = titles[t] || 'Daily Glass';
+
+  const tabs = ['heute', 'dvb', 'plan', 'kalender', 'aufgaben', 'noten', 'ernaehrung', 'gym', 'fokus', 'settings'];
+  tabs.forEach(k => {
+    const sec = $('tab-' + k);
+    const active = k === t;
+    sec.classList.toggle('hidden', !active);
+    if (active) { sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter'); }
+    $('ni-' + k)?.classList.toggle('act', active);
+  });
+
+  setDrawer(false);
+  $('mainScroll').scrollTop = 0;
+  renderAll();
+  requestAnimationFrame(syncSegGliders);
+  if (t === 'dvb') loadAllDVB(false);
+}
+
+function refreshAllLive() {
+  loadAllDVB(true);
+  syncVpMobil(false);
+}
+
+/* ==========================================================================
+   5. GLOBAL QUICK SEARCH / COMMAND PALETTE (CTRL+K)
+   ========================================================================== */
+function openCmdPalette() {
+  $('cmdInp').value = '';
+  openModal('cmdModal');
+  renderCmdResults();
+  setTimeout(() => $('cmdInp')?.focus(), 80);
+}
+function renderCmdResults() {
+  const q = ($('cmdInp').value || '').toLowerCase().trim();
+  const hits = [];
+
+  if (!q) {
+    [
+      ['Heute', 'Dashboard & 1-Bahn-Übersicht', 'heute'],
+      ['DVB Live', 'Waldschlösschen, Ullersdorfer Platz, Rochwitzer Weg', 'dvb'],
+      ['Stundenplan Q1', 'A/B-Woche & VpMobil (10252109)', 'plan'],
+      ['Noten & Notizen', '0–15 Punkte Rechner & Schnell-Notizen', 'noten'],
+      ['Ernährung & Küche', '550+ Gerichte, Kühlschrank, 100g Rechner', 'ernaehrung'],
+      ['Gym', 'Workouts & Pausen-Timer', 'gym'],
+      ['3D Flip-Uhr', 'Standby & Pomodoro', 'fokus']
+    ].forEach(([t, s, tab]) => hits.push({ kind: 'Bereich', title: t, sub: s, fn: `goTab('${tab}')` }));
+  } else {
+    FIXED_DVB_STOPS.forEach(st => {
+      if (st.name.toLowerCase().includes(q) || st.targetDir.toLowerCase().includes(q)) {
+        hits.push({ kind: 'DVB', title: `${st.name} → ${st.targetDir}`, sub: 'Live-Abfahrten anzeigen', fn: `goTab('dvb')` });
+      }
+    });
+    SUBJECT_LIST.forEach(s => {
+      if (s.toLowerCase().includes(q)) hits.push({ kind: 'Q1 Fach', title: s, sub: 'Stundenplan öffnen', fn: `goTab('plan')` });
+    });
+    state.tasks.forEach(t => {
+      if (t.title.toLowerCase().includes(q) || (t.subj || '').toLowerCase().includes(q)) {
+        hits.push({ kind: 'Aufgabe', title: t.title, sub: [t.subj, fmtShortDate(t.due)].filter(Boolean).join(' · '), fn: `goTab('aufgaben')` });
+      }
+    });
+    state.events.forEach(ev => {
+      if (ev.title.toLowerCase().includes(q)) hits.push({ kind: 'Termin', title: ev.title, sub: fmtShortDate(ev.date), fn: `calSelDate='${ev.date}';goTab('kalender')` });
+    });
+    state.exams.forEach(ex => {
+      if (ex.title.toLowerCase().includes(q) || ex.subj.toLowerCase().includes(q)) {
+        hits.push({ kind: ex.type, title: `${ex.subj}: ${ex.title}`, sub: fmtShortDate(ex.date), fn: `calSelDate='${ex.date}';goTab('kalender')` });
+      }
+    });
+    state.notes.forEach(n => {
+      if (n.title.toLowerCase().includes(q) || (n.body || '').toLowerCase().includes(q)) {
+        hits.push({ kind: 'Notiz', title: n.title, sub: (n.body || '').slice(0, 50), fn: `goTab('noten');setNotenSub('notes')` });
+      }
+    });
+    RECIPES.filter(r => r.name.toLowerCase().includes(q) || r.ings.some(i => i.toLowerCase().includes(q))).slice(0, 12).forEach(r => {
+      hits.push({ kind: 'Rezept', title: r.name, sub: `${r.k} kcal · ${r.p}g Protein`, fn: `goTab('ernaehrung');setNutriSub('rec');$('recQuery').value='${esc(r.name)}';renderRecipes()` });
+    });
+  }
+
+  $('cmdResults').innerHTML = hits.length ? hits.slice(0, 24).map(h => `
+    <button type="button" class="dep-row" style="width:100%;text-align:left" onclick="closeModal('cmdModal');${h.fn}">
+      <div style="min-width:0">
+        <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.title)}</div>
+        ${h.sub ? `<div class="sub" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.sub)}</div>` : ''}
+      </div>
+      <span class="bdg out">${esc(h.kind)}</span>
+    </button>
+  `).join('') : `<div class="sub" style="padding:10px;text-align:center">Keine Treffer für „${esc(q)}“.</div>`;
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); }
+  if (e.key === 'Escape') {
+    ['cmdModal', 'vpModal', 'bgStudioModal', 'lessonModal', 'eventModal', 'examModal'].forEach(closeModal);
+    closeFlipFS();
+    setDrawer(false);
+  }
+});
+
+/* ==========================================================================
+   6. DUAL-MODE DVB / VVO LIVE ENGINE
+   ========================================================================== */
+function parseVvoDate(s) { const m = /Date\((-?\d+)/.exec(String(s || '')); return m ? Number(m[1]) : null; }
+function parseVvoPoint(p) {
+  const f = String(p).split('|');
+  if (!/^\d{5,9}$/.test(f[0] || '') || !f[3]) return null;
+  return { id: f[0], name: f[3], place: f[2] || 'Dresden' };
+}
+function normalizeVvoDep(d) {
+  const sched = parseVvoDate(d.ScheduledTime), real = parseVvoDate(d.RealTime);
+  const st = String(d.State || '');
+  const cancelled = st === 'Cancelled' || (Array.isArray(d.CancelReasons) && d.CancelReasons.length > 0 && !real);
+  const at = real ?? sched;
+  return {
+    line: String(d.LineName || '').slice(0, 12),
+    dir: String(d.Direction || '').slice(0, 60),
+    platform: d.Platform?.Name ? String(d.Platform.Name).slice(0, 12) : '',
+    sched, real, at,
+    delay: (real != null && sched != null) ? Math.round((real - sched) / 60000) : null,
+    cancelled, live: real != null
+  };
+}
+function canTryNetlify() {
+  if ((state.settings.baseUrl || '').trim()) return true;
+  const p = location.protocol, h = location.hostname || '';
+  return (p === 'http:' || p === 'https:') && !!h && !/googleusercontent|about|blob|null/i.test(h);
+}
+
+async function fetchVvoFind(q) {
+  const base = (state.settings.baseUrl || '').trim().replace(/\/+$/, '');
+  if (canTryNetlify()) {
+    try {
+      const r = await fetch(`${base}/api/dvb`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'find', q }) });
+      if (r.ok) { const j = await r.json(); if (Array.isArray(j.stops) && j.stops.length) return { stops: j.stops, source: 'Netlify' }; }
+    } catch (e) {}
+  }
+  const r = await fetch(`${VVO_API}/tr/pointfinder?${new URLSearchParams({ query: q, stopsOnly: 'true', limit: '10', format: 'json' })}`, { headers: { accept: 'application/json' } });
+  if (!r.ok) throw new Error('VVO ' + r.status);
+  const j = await r.json();
+  const stops = (j.Points || []).map(parseVvoPoint).filter(Boolean);
+  stops.sort((a, b) => (a.place === 'Dresden' ? 0 : 1) - (b.place === 'Dresden' ? 0 : 1));
+  return { stops, source: 'VVO Direkt' };
+}
+
+async function fetchVvoDm(stopId) {
+  const base = (state.settings.baseUrl || '').trim().replace(/\/+$/, '');
+  if (canTryNetlify()) {
+    try {
+      const r = await fetch(`${base}/api/dvb`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'dm', stop: stopId, n: 40 }) });
+      if (r.ok) { const j = await r.json(); if (Array.isArray(j.deps)) return { deps: j.deps, source: 'Netlify' }; }
+    } catch (e) {}
+  }
+  const r = await fetch(`${VVO_API}/dm`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json;charset=UTF-8', accept: 'application/json' },
+    body: JSON.stringify({ stopid: stopId, limit: 40, shorttermchanges: true, isarrival: false, format: 'json' })
+  });
+  if (!r.ok) throw new Error('VVO ' + r.status);
+  const d = await r.json();
+  const now = Date.now();
+  return { deps: (d.Departures || []).map(normalizeVvoDep).filter(x => x.at != null && x.at >= now - 60000), source: 'VVO Direkt' };
+}
+
+async function resolveStopId(stopCfg) {
+  if (state.dvb.stopIds[stopCfg.key]) return state.dvb.stopIds[stopCfg.key];
+  try {
+    const res = await fetchVvoFind(stopCfg.name);
+    const dd = res.stops.filter(s => !s.place || s.place.toLowerCase() === 'dresden');
+    const pool = dd.length ? dd : res.stops;
+    const hit = pool.find(s => s.name.toLowerCase() === stopCfg.name.toLowerCase()) || pool[0];
+    if (hit?.id) { state.dvb.stopIds[stopCfg.key] = hit.id; saveState(); return hit.id; }
+  } catch (e) {}
+  return stopCfg.fallbackId;
+}
+
+function getFilteredDeps(stopCfg, forceDirOnly = false) {
+  const all = (state.dvb.depsByKey[stopCfg.key] || []).filter(d => d.at >= Date.now() - 60000);
+  const mode = forceDirOnly ? 'dir' : (state.dvb.filterMode[stopCfg.key] || 'dir');
+  return mode === 'all' ? all : all.filter(d => stopCfg.dirRegex.test(String(d.dir || '')));
+}
+
+function fmtCountdown(ms) {
+  const m = Math.floor((ms - Date.now()) / 60000);
+  if (m <= 0) return 'jetzt';
+  if (m < 60) return `in ${m} min`;
+  return new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+}
+
+function toggleStopFilter(key, mode) { state.dvb.filterMode[key] = mode; saveState(); renderDVBViews(); }
+
+async function loadAllDVB(showLoader = false) {
+  if (showLoader) setTopLoad(true);
+  let usedSource = state.dvb.lastSource || '';
+  await Promise.all(FIXED_DVB_STOPS.map(async stopCfg => {
+    try {
+      const id = await resolveStopId(stopCfg);
+      const res = await fetchVvoDm(id);
+      state.dvb.depsByKey[stopCfg.key] = res.deps;
+      state.dvb.errorsByKey[stopCfg.key] = '';
+      usedSource = res.source;
+    } catch (err) {
+      state.dvb.errorsByKey[stopCfg.key] = !navigator.onLine ? 'Offline' : 'Netzwerk / CORS';
+    }
+  }));
+  state.dvb.lastSync = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  if (usedSource) state.dvb.lastSource = usedSource;
+  saveState(); setTopLoad(false); renderDVBViews();
+}
+
+function renderDepRow(d) {
+  const clock = d.at ? new Date(d.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  const tag = d.cancelled
+    ? '<span class="bdg dash">Ausfall</span>'
+    : d.delay > 0 ? `<span class="bdg hi num">+${d.delay}</span>`
+    : d.live ? '<span class="live-dot" title="Echtzeit"></span>' : '<span class="bdg out">Plan</span>';
+  return `
+    <div class="dep-row ${d.cancelled ? 'cancel' : ''}">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <div class="line-box num">${esc(d.line)}</div>
+        <div style="min-width:0">
+          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.dir)}</div>
+          <div class="sub num" style="font-size:11px">${clock}${d.platform ? ' · Steig ' + esc(d.platform) : ''}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <span class="num" style="font-size:13.5px;font-weight:800">${d.cancelled ? '—' : fmtCountdown(d.at)}</span>
+        ${tag}
+      </div>
+    </div>
+  `;
+}
+
+function renderDVBViews() {
+  $('homeDvbTime').textContent = state.dvb.lastSync || '--:--';
+  $('dvbMeta').textContent = `Stand ${state.dvb.lastSync || '--:--'} · Auto-Refresh alle 30s`;
+  $('dvbSourceBadge').textContent = state.dvb.lastSource || 'Bereit';
+
+  /* HEUTE: STRICTLY ONLY THE 1 NEXT DEPARTURE PER STOP */
+  $('homeDvbList').innerHTML = FIXED_DVB_STOPS.map(stopCfg => {
+    const err = state.dvb.errorsByKey[stopCfg.key];
+    const next = getFilteredDeps(stopCfg, true)[0];
+    if (!next) {
+      return `
+        <div class="dep-row">
+          <div style="min-width:0">
+            <div style="font-size:13px;font-weight:700">${esc(stopCfg.name)} → ${esc(stopCfg.targetDir)}</div>
+            <div class="sub">${err ? esc(err) : 'Keine Abfahrt gefunden'}</div>
+          </div>
+          <span class="bdg out num">--</span>
+        </div>
+      `;
+    }
+    const clock = next.at ? new Date(next.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+    const extra = next.cancelled ? '<span class="bdg dash">Ausfall</span>' : next.delay > 0 ? `<span class="bdg hi num">+${next.delay}</span>` : '';
+    return `
+      <div class="dep-row ${next.cancelled ? 'cancel' : ''}">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <div class="line-box num">${esc(next.line)}</div>
+          <div style="min-width:0">
+            <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(stopCfg.name)} → ${esc(stopCfg.targetDir)}</div>
+            <div class="sub" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(next.dir)} · <span class="num">${clock}</span></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;flex-shrink:0">
+          <span class="num" style="font-size:13.5px;font-weight:800">${next.cancelled ? '—' : fmtCountdown(next.at)}</span>
+          ${extra}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  /* DVB LIVE TAB: NEXT 3 DEPARTURES PER STOP */
+  $('dvbStopsGrid').innerHTML = FIXED_DVB_STOPS.map(stopCfg => {
+    const mode = state.dvb.filterMode[stopCfg.key] || 'dir';
+    const err = state.dvb.errorsByKey[stopCfg.key];
+    const deps = getFilteredDeps(stopCfg, false).slice(0, 3);
+    const listHtml = err && !deps.length
+      ? `<div class="sub">${esc(err)}</div>`
+      : deps.length ? deps.map(renderDepRow).join('') : `<div class="sub">Keine Abfahrten ${mode === 'dir' ? 'Richtung ' + esc(stopCfg.targetDir) : 'gefunden'}.</div>`;
+    return `
+      <div class="card stk">
+        <div class="row">
+          <div>
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+              <div class="h2">${esc(stopCfg.name)}</div>
+              <span class="bdg hi">→ ${esc(stopCfg.targetDir)}</span>
+            </div>
+            <div class="sub num" style="margin-top:2px">ID ${esc(state.dvb.stopIds[stopCfg.key] || stopCfg.fallbackId)} · Nächste 3</div>
+          </div>
+          <div class="pills">
+            <button class="chp ${mode === 'dir' ? 'act' : ''}" onclick="toggleStopFilter('${stopCfg.key}','dir')">Nur Richtung</button>
+            <button class="chp ${mode === 'all' ? 'act' : ''}" onclick="toggleStopFilter('${stopCfg.key}','all')">Alle</button>
+          </div>
+        </div>
+        <div class="stk" style="gap:7px">${listHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function searchCustomStop(e) {
+  e.preventDefault();
+  const q = $('customStopInp').value.trim(); if (!q) return;
+  const box = $('customStopResults');
+  box.innerHTML = `<div class="skel"></div><div class="skel"></div>`;
+  try {
+    const found = await fetchVvoFind(q);
+    if (!found.stops.length) { box.innerHTML = `<div class="sub">Keine Haltestelle gefunden.</div>`; return; }
+    const stop = found.stops[0];
+    const dm = await fetchVvoDm(stop.id);
+    const list = (dm.deps || []).slice(0, 5);
+    box.innerHTML = `<div class="sub num">${esc(stop.name)} (${esc(stop.place)}) · ID ${esc(stop.id)}</div>`
+      + (list.length ? list.map(renderDepRow).join('') : `<div class="sub">Aktuell keine Abfahrten.</div>`);
+  } catch (err) {
+    box.innerHTML = `<div class="sub">Suche fehlgeschlagen (Netzwerk / CORS).</div>`;
+  }
+}
+
+/* ==========================================================================
+   7. HEUTE DASHBOARD
+   ========================================================================== */
+function getTodayLessonsWithVp() {
+  const tISO = todayISO();
+  if (holidayOn(tISO)) return [];
+  const wd = new Date().getDay();
+  if (wd < 1 || wd > 5) return [];
+  const slots = state.schedule[state.settings.abWeek]?.[wd] || [];
+  const vpToday = (state.vp.changes || []).filter(c => c.dayISO === tISO || c.dayLabel === 'Heute');
+  const out = [];
+  PERIODS.forEach((per, idx) => {
+    const cell = slots[idx];
+    if (!cell || !cell.subj) return;
+    const stA = idx * 2 + 1, stB = idx * 2 + 2;
+    const hits = vpToday.filter(c => Number(c.st) === stA || Number(c.st) === stB);
+    const cancel = hits.some(c => c.cancel);
+    const sub = !cancel && hits.length > 0;
+    const vpNote = hits.map(c => [c.fa, c.ku ? `(${c.ku})` : '', c.le ? 'bei ' + c.le : '', c.ra ? 'R ' + c.ra : '', c.info].filter(Boolean).join(' · ')).join(' | ');
+    out.push({ ...per, subj: cell.subj, room: cell.room || '', cancel, sub, vpNote });
+  });
+  return out;
+}
+
+function renderHeute() {
+  $('homeGreet').textContent = greetingText();
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const tISO = todayISO();
+  const hol = holidayOn(tISO);
+  const lessons = getTodayLessonsWithVp();
+  const active = lessons.filter(l => !l.cancel);
+
+  if (hol) {
+    $('homeSchoolEnd').textContent = 'Unterrichtsfrei';
+    $('homeNowStatus').textContent = hol.name;
+    $('homeNowProgWrap').classList.add('hidden');
+  } else if (!active.length) {
+    $('homeSchoolEnd').textContent = 'Unterrichtsfrei';
+    $('homeNowStatus').textContent = (now.getDay() === 0 || now.getDay() === 6) ? 'Wochenende' : 'Kein Unterricht';
+    $('homeNowProgWrap').classList.add('hidden');
+  } else {
+    const last = active[active.length - 1];
+    $('homeSchoolEnd').textContent = `Unterricht heute bis ${last.endStr}`;
+    const cur = active.find(l => mins >= l.start && mins < l.end);
+    const next = active.find(l => l.start > mins);
+    if (cur) {
+      const pct = Math.min(100, Math.max(0, Math.round(((mins - cur.start) / (cur.end - cur.start)) * 100)));
+      $('homeNowStatus').textContent = `Jetzt: ${cur.subj} · noch ${cur.end - mins} min`;
+      $('homeNowProgWrap').classList.remove('hidden');
+      $('homeNowProgLbl').textContent = `${cur.subj} (${cur.startStr}–${cur.endStr})`;
+      $('homeNowProgPct').textContent = `${pct}%`;
+      $('homeNowProgBar').style.width = `${pct}%`;
+    } else if (next) {
+      $('homeNowStatus').textContent = `Nächste: ${next.subj} ab ${next.startStr}`;
+      $('homeNowProgWrap').classList.add('hidden');
+    } else {
+      $('homeNowStatus').textContent = 'Feierabend';
+      $('homeNowProgWrap').classList.add('hidden');
+    }
+  }
+
+  /* VpMobil Status & ZusatzInfo on Heute */
+  const vpBanner = $('homeVpBanner');
+  if (state.vp.lastSync) {
+    const cnt = (state.vp.changes || []).length;
+    vpBanner.textContent = `VpMobil ${state.vp.school} (${state.vp.cls}) · Stand ${state.vp.lastSync} · ${cnt ? cnt + ' Änderungen' : 'keine Änderungen'}`;
+  } else {
+    vpBanner.textContent = state.vp.statusMsg || `VpMobil ${state.vp.school} (${state.vp.cls}) fest gespeichert`;
+  }
+  const hInfo = $('homeVpInfo');
+  if (state.vp.infos && state.vp.infos.length) {
+    hInfo.classList.remove('hidden');
+    hInfo.innerHTML = state.vp.infos.slice(0, 3).map(line => `<div>• ${esc(line)}</div>`).join('');
+  } else {
+    hInfo.classList.add('hidden');
+  }
+
+  $('homeTimeline').innerHTML = lessons.length ? lessons.map(l => {
+    const isNow = mins >= l.start && mins < l.end && !l.cancel;
+    const isPast = mins >= l.end;
+    const badge = l.cancel ? '<span class="bdg dash">Ausfall</span>' : l.sub ? '<span class="bdg hi">Vertretung</span>' : isNow ? '<span class="bdg hi">Jetzt</span>' : '';
+    return `
+      <div class="tl-row ${isNow ? 'now' : ''} ${isPast ? 'past' : ''} ${l.cancel ? 'cancel' : ''}">
+        <div class="num" style="font-size:11.5px;color:var(--txt-2)">${l.startStr}–${l.endStr}</div>
+        <div class="tl-dot"></div>
+        <div style="min-width:0">
+          <div style="font-weight:700;font-size:13.5px;${l.cancel ? 'text-decoration:line-through' : ''}">${esc(l.subj)}</div>
+          <div class="sub">${esc([l.room ? 'Raum ' + l.room : '', l.vpNote].filter(Boolean).join(' · ') || `Block ${l.p} (${l.label})`)}</div>
+        </div>
+        <div>${badge}</div>
+      </div>
+    `;
+  }).join('') : `<div class="sub">Heute steht kein Unterricht im Plan.</div>`;
+
+  const upItems = [
+    ...state.events.filter(e => e.date >= tISO).map(e => ({ kind: 'Termin', date: e.date, title: e.title, sub: [e.time ? e.time + ' Uhr' : '', e.loc].filter(Boolean).join(' · ') })),
+    ...state.exams.filter(e => e.date >= tISO).map(e => ({ kind: e.type, date: e.date, title: `${e.subj}: ${e.title}`, sub: '' }))
+  ].sort((a, b) => a.date.localeCompare(b.date));
+
+  $('homeCalSummary').textContent = upItems.length ? `${upItems.length} anstehend` : 'Keine Einträge';
+  $('homeEventsList').innerHTML = upItems.length ? upItems.slice(0, 4).map(it => {
+    const d = diffDays(tISO, it.date);
+    const cd = d === 0 ? 'Heute' : d === 1 ? 'Morgen' : `in ${d} Tagen`;
+    return `
+      <div class="dep-row">
+        <div style="min-width:0">
+          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.title)}</div>
+          <div class="sub num" style="font-size:11px">${esc(it.kind)} · ${fmtShortDate(it.date)}${it.sub ? ' · ' + esc(it.sub) : ''}</div>
+        </div>
+        <span class="bdg ${d <= 2 ? 'hi' : 'out'} num">${cd}</span>
+      </div>
+    `;
+  }).join('') : `<div class="sub">Keine anstehenden Termine oder Klausuren.</div>`;
+
+  const openTasks = state.tasks.filter(t => !t.done);
+  $('homeTaskCount').textContent = `${openTasks.length} offen`;
+  const nb = $('navTaskBadge');
+  nb.textContent = String(openTasks.length);
+  nb.classList.toggle('hidden', openTasks.length === 0);
+
+  $('homeTaskList').innerHTML = openTasks.length ? openTasks.slice(0, 4).map(t => `
+    <div class="task-item ${t.prio === 'high' ? 'prio-high' : ''}" style="padding:9px 11px">
+      <button class="chk" onclick="toggleTask('${t.id}')"></button>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</div>
+        <div class="sub num" style="font-size:11px">${[t.subj, fmtShortDate(t.due)].filter(Boolean).join(' · ')}</div>
+      </div>
+    </div>
+  `).join('') : `<div class="sub">Keine offenen Aufgaben.</div>`;
+
+  const ms = state.mealsByDate[tISO] || [];
+  const tk = ms.reduce((a, x) => a + x.k, 0), tp = ms.reduce((a, x) => a + x.p, 0);
+  const tc = ms.reduce((a, x) => a + x.c, 0), tf = ms.reduce((a, x) => a + x.f, 0);
+  $('homeMacroHeadline').textContent = `${tk} / ${state.settings.kcalGoal} kcal · ${tp}g Protein`;
+  $('homeMacroBars').innerHTML = buildMacroBarsHtml(tk, tp, tc, tf);
+}
+
+/* ==========================================================================
+   8. AUFGABEN (100% EMPTY START)
+   ========================================================================== */
+function parseSmartTask(rawText, manualSubj = '', manualDue = '') {
+  let text = rawText.trim();
+  let prio = 'normal';
+  if (/!!/.test(text)) { prio = 'high'; text = text.replace(/!+/g, '').trim(); }
+
+  let due = manualDue || todayISO();
+  if (!manualDue) {
+    if (/\bmorgen\b/i.test(text)) {
+      const d = new Date(); d.setDate(d.getDate() + 1); due = isoDate(d);
+      text = text.replace(/\bmorgen\b/i, '').trim();
+    } else if (/\bheute\b/i.test(text)) {
+      due = todayISO(); text = text.replace(/\bheute\b/i, '').trim();
+    } else {
+      const dm = text.match(/\b(\d{1,2})\.(\d{1,2})\.?(\d{4})?\b/);
+      if (dm) {
+        const y = dm[3] ? Number(dm[3]) : new Date().getFullYear();
+        due = isoDate(new Date(y, Number(dm[2]) - 1, Number(dm[1])));
+        text = text.replace(dm[0], '').trim();
+      }
+    }
+  }
+
+  let subj = manualSubj;
+  if (!subj) {
+    const low = text.toLowerCase();
+    const alias = { mathe: 'Mathematik', bio: 'Biologie', info: 'Informatik', reli: 'Religion', ds: 'Darstellendes Spiel' };
+    for (const [k, v] of Object.entries(alias)) { if (new RegExp(`\\b${k}\\b`, 'i').test(low)) { subj = v; break; } }
+    if (!subj) { for (const s of SUBJECT_LIST) { if (low.includes(s.toLowerCase())) { subj = s; break; } } }
+  }
+  return { id: 't_' + Date.now(), title: text || rawText.trim(), subj, due, prio, done: false };
+}
+
+function quickAddHomeTask(e) {
+  e.preventDefault();
+  const val = $('homeTaskInp').value.trim(); if (!val) return;
+  state.tasks.unshift(parseSmartTask(val));
+  $('homeTaskInp').value = '';
+  saveState(); renderAll(); toast('Aufgabe hinzugefügt');
+}
+function addSmartTask(e) {
+  e.preventDefault();
+  const val = $('tTitle').value.trim(); if (!val) return;
+  state.tasks.unshift(parseSmartTask(val, $('tSubj').value, $('tDue').value));
+  $('tTitle').value = ''; $('tSubj').value = ''; $('tDue').value = '';
+  saveState(); renderAll(); toast('Aufgabe gespeichert');
+}
+function toggleTask(id) { const t = state.tasks.find(x => x.id === id); if (!t) return; t.done = !t.done; saveState(); renderAll(); }
+function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); saveState(); renderAll(); }
+function clearDoneTasks() { state.tasks = state.tasks.filter(x => !x.done); saveState(); renderAll(); }
+function setTaskFilter(f) {
+  taskFilter = f;
+  ['open', 'today', 'done'].forEach(k => $('tf-' + k).classList.toggle('act', k === f));
+  renderAufgaben();
+  requestAnimationFrame(syncSegGliders);
+}
+function renderAufgaben() {
+  $('clrDoneBtn').classList.toggle('hidden', !state.tasks.some(t => t.done));
+  const tISO = todayISO();
+  const list = state.tasks.filter(t => taskFilter === 'open' ? !t.done : taskFilter === 'today' ? (!t.done && t.due <= tISO) : t.done);
+  $('taskList').innerHTML = list.length ? list.map(t => `
+    <div class="task-item ${t.prio === 'high' && !t.done ? 'prio-high' : ''} ${t.done ? 'done' : ''}">
+      <button class="chk" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;${t.done ? 'text-decoration:line-through' : ''}">${esc(t.title)}</div>
+        <div class="pills" style="margin-top:5px">
+          ${t.subj ? `<span class="bdg">${esc(t.subj)}</span>` : ''}
+          <span class="bdg out num">${fmtShortDate(t.due)}</span>
+          ${t.prio === 'high' ? '<span class="bdg hi">★ Wichtig</span>' : ''}
+        </div>
+      </div>
+      <button class="chp" style="padding:4px 9px" onclick="deleteTask('${t.id}')">✕</button>
+    </div>
+  `).join('') : `<div class="card" style="text-align:center;color:var(--txt-2);padding:22px">Keine Aufgaben in dieser Ansicht.</div>`;
+}
+
+/* ==========================================================================
+   9. NOTEN & NOTIZEN (100% EMPTY START)
+   ========================================================================== */
+function setNotenSub(s) {
+  notenSub = s;
+  ['grades', 'notes'].forEach(k => {
+    $('nt-' + k).classList.toggle('act', k === s);
+    $('noten-' + k).classList.toggle('hidden', k !== s);
+  });
+  renderNoten();
+  requestAnimationFrame(syncSegGliders);
+}
+
+function addGrade(e) {
+  e.preventDefault();
+  const pts = Number($('grPts').value);
+  if (!Number.isFinite(pts) || pts < 0 || pts > 15) { toast('Punkte müssen zwischen 0 und 15 liegen'); return; }
+  const [kind, w] = ($('grKind').value || 'Test|1').split('|');
+  state.grades.unshift({
+    id: 'gr_' + Date.now(),
+    subj: $('grSubj').value,
+    kind,
+    weight: Number(w) || 1,
+    pts: Math.round(pts),
+    title: $('grTitle').value.trim(),
+    date: todayISO()
+  });
+  $('grPts').value = ''; $('grTitle').value = '';
+  saveState(); renderNoten(); toast('Note gespeichert');
+}
+function deleteGrade(id) { state.grades = state.grades.filter(x => x.id !== id); saveState(); renderNoten(); }
+
+function saveQuickNote(e) {
+  e.preventDefault();
+  const title = $('noteTitle').value.trim(); if (!title) return;
+  const body = $('noteBody').value.trim();
+  const subj = $('noteSubj').value;
+  if (editNoteId) {
+    const n = state.notes.find(x => x.id === editNoteId);
+    if (n) { n.title = title; n.body = body; n.subj = subj; n.updated = todayISO(); }
+    editNoteId = '';
+    $('noteFormTitle').textContent = 'Neue Notiz';
+    $('noteSubmitBtn').textContent = 'Notiz speichern';
+    $('noteCancelBtn').classList.add('hidden');
+    toast('Notiz aktualisiert');
+  } else {
+    state.notes.unshift({ id: 'n_' + Date.now(), title, body, subj, pinned: false, updated: todayISO() });
+    toast('Notiz gespeichert');
+  }
+  $('noteTitle').value = ''; $('noteBody').value = ''; $('noteSubj').value = '';
+  saveState(); renderNoten();
+}
+function editNote(id) {
+  const n = state.notes.find(x => x.id === id); if (!n) return;
+  editNoteId = id;
+  $('noteFormTitle').textContent = 'Notiz bearbeiten';
+  $('noteSubmitBtn').textContent = 'Änderungen speichern';
+  $('noteCancelBtn').classList.remove('hidden');
+  $('noteTitle').value = n.title;
+  $('noteBody').value = n.body;
+  $('noteSubj').value = n.subj || '';
+  $('mainScroll').scrollTop = 0;
+}
+function cancelNoteEdit() {
+  editNoteId = '';
+  $('noteFormTitle').textContent = 'Neue Notiz';
+  $('noteSubmitBtn').textContent = 'Notiz speichern';
+  $('noteCancelBtn').classList.add('hidden');
+  $('noteTitle').value = ''; $('noteBody').value = ''; $('noteSubj').value = '';
+}
+function togglePinNote(id) { const n = state.notes.find(x => x.id === id); if (!n) return; n.pinned = !n.pinned; saveState(); renderNoten(); }
+function deleteNote(id) { state.notes = state.notes.filter(x => x.id !== id); if (editNoteId === id) cancelNoteEdit(); saveState(); renderNoten(); }
+
+function renderNoten() {
+  const bySubj = new Map();
+  state.grades.forEach(g => {
+    if (!bySubj.has(g.subj)) bySubj.set(g.subj, []);
+    bySubj.get(g.subj).push(g);
+  });
+  const subjAvgs = [];
+  bySubj.forEach((list, subj) => {
+    const wSum = list.reduce((a, g) => a + (g.weight || 1), 0);
+    const avg = list.reduce((a, g) => a + g.pts * (g.weight || 1), 0) / Math.max(1, wSum);
+    subjAvgs.push({ subj, avg, list });
+  });
+  subjAvgs.sort((a, b) => b.avg - a.avg);
+
+  const overallPts = subjAvgs.length ? subjAvgs.reduce((a, x) => a + x.avg, 0) / subjAvgs.length : null;
+  const abiGrade = overallPts != null ? Math.min(4.0, Math.max(1.0, (17 - overallPts) / 3)) : null;
+
+  $('kpiPts').textContent = overallPts != null ? overallPts.toFixed(1).replace('.', ',') : '--';
+  $('kpiAbi').textContent = abiGrade != null ? abiGrade.toFixed(1).replace('.', ',') : '--';
+  $('kpiCnt').textContent = String(state.grades.length);
+
+  $('gradesList').innerHTML = subjAvgs.length ? subjAvgs.map(s => `
+    <div class="card stk" style="padding:14px">
+      <div class="row">
+        <div class="h2">${esc(s.subj)}</div>
+        <span class="bdg hi num">Ø ${s.avg.toFixed(1).replace('.', ',')} Pkt</span>
+      </div>
+      <div class="stk" style="gap:6px">
+        ${s.list.map(g => `
+          <div class="dep-row">
+            <div>
+              <div style="font-weight:700;font-size:13px">${esc(g.kind)} (×${g.weight})${g.title ? ' · ' + esc(g.title) : ''}</div>
+              <div class="sub num" style="font-size:11px">${fmtShortDate(g.date)}</div>
+            </div>
+            <div class="pills">
+              <span class="bdg num" style="font-size:13px;font-weight:800">${g.pts} P</span>
+              <button class="chp" style="padding:3px 8px" onclick="deleteGrade('${g.id}')">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('') : `<div class="card" style="text-align:center;color:var(--txt-2);padding:22px">Noch keine Noten eingetragen.</div>`;
+
+  const sortedNotes = [...state.notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  $('notesList').innerHTML = sortedNotes.length ? sortedNotes.map(n => `
+    <div class="card stk" style="padding:14px;${n.pinned ? 'border-color:rgba(255,255,255,0.45)' : ''}">
+      <div class="row">
+        <div style="min-width:0">
+          <div style="font-weight:700;font-size:14px">${n.pinned ? '📌 ' : ''}${esc(n.title)}</div>
+          <div class="pills" style="margin-top:4px">
+            ${n.subj ? `<span class="bdg">${esc(n.subj)}</span>` : ''}
+            <span class="sub num" style="font-size:11px">${fmtShortDate(n.updated)}</span>
+          </div>
+        </div>
+        <div class="pills">
+          <button class="chp ${n.pinned ? 'act' : ''}" style="padding:4px 9px" onclick="togglePinNote('${n.id}')">Pin</button>
+          <button class="chp" style="padding:4px 9px" onclick="editNote('${n.id}')">✎</button>
+          <button class="chp" style="padding:4px 9px" onclick="deleteNote('${n.id}')">✕</button>
+        </div>
+      </div>
+      ${n.body ? `<div style="font-size:13px;color:var(--txt-2);white-space:pre-wrap">${esc(n.body)}</div>` : ''}
+    </div>
+  `).join('') : `<div class="card" style="text-align:center;color:var(--txt-2);padding:22px">Noch keine Notizen angelegt.</div>`;
+}
+
+/* ==========================================================================
+   10. STUNDENPLAN Q1 & VPMOBIL (HARDCODED 10252109 / schueler / S6n8271)
+   ========================================================================== */
+function setAB(w) { state.settings.abWeek = w; saveState(); renderAll(); requestAnimationFrame(syncSegGliders); }
+function toggleABQuick() { setAB(state.settings.abWeek === 'A' ? 'B' : 'A'); toast(`${state.settings.abWeek}-Woche aktiv`); }
+
+function openVpModal() {
+  $('mVpSchool').value = state.vp.school || VP_DEFAULT.school;
+  $('mVpUser').value = state.vp.user || VP_DEFAULT.user;
+  $('mVpPass').value = state.vp.pass || VP_DEFAULT.pass;
+  $('mVpClass').value = state.vp.cls || VP_DEFAULT.cls;
+  const clsList = state.vp.classes || [];
+  $('vpClassesDatalist').innerHTML = clsList.map(c => `<option value="${esc(c)}">`).join('');
+  $('mVpClassesPills').innerHTML = clsList.length
+    ? clsList.map(c => `<button type="button" class="chp ${c === state.vp.cls ? 'act' : ''}" onclick="$('mVpClass').value='${esc(c)}'">${esc(c)}</button>`).join('')
+    : '';
+  openModal('vpModal');
+}
+
+function saveVpModal(e) {
+  e.preventDefault();
+  state.vp.school = $('mVpSchool').value.trim() || VP_DEFAULT.school;
+  state.vp.user = $('mVpUser').value.trim() || VP_DEFAULT.user;
+  state.vp.pass = $('mVpPass').value || VP_DEFAULT.pass;
+  state.vp.cls = $('mVpClass').value.trim() || VP_DEFAULT.cls;
+  saveState();
+  closeModal('vpModal');
+  renderSettings();
+  renderAll();
+  syncVpMobil(false);
+}
+
+function restoreDefaultVpLogin(fromModal = false) {
+  state.vp.school = VP_DEFAULT.school;
+  state.vp.user = VP_DEFAULT.user;
+  state.vp.pass = VP_DEFAULT.pass;
+  state.vp.cls = VP_DEFAULT.cls;
+  saveState();
+  if (fromModal) {
+    $('mVpSchool').value = VP_DEFAULT.school;
+    $('mVpUser').value = VP_DEFAULT.user;
+    $('mVpPass').value = VP_DEFAULT.pass;
+    $('mVpClass').value = VP_DEFAULT.cls;
+  }
+  renderSettings();
+  renderAll();
+  toast('Standard-Login (10252109) wiederhergestellt');
+}
+
+function changeVpClass(cls) {
+  if (!cls) return;
+  state.vp.cls = cls;
+  saveState();
+  renderAll();
+  syncVpMobil(false);
+}
+
+function openLessonModal(day, idx) {
+  const cell = state.schedule[state.settings.abWeek][day][idx] || { subj: '', room: '' };
+  editLessonTarget = { week: state.settings.abWeek, day, idx };
+  $('lmTitle').textContent = `${DAYS_DE[day]} · Block ${idx + 1} (${PERIODS[idx].label})`;
+  $('lmSubj').value = cell.subj || '';
+  $('lmRoom').value = cell.room || '';
+  openModal('lessonModal');
+}
+function saveLessonEdit(e) {
+  e.preventDefault();
+  if (!editLessonTarget) return;
+  const { week, day, idx } = editLessonTarget;
+  state.schedule[week][day][idx] = { subj: $('lmSubj').value.trim(), room: $('lmRoom').value.trim() };
+  saveState(); closeModal('lessonModal'); renderAll(); toast('Stunde gespeichert');
+}
+function openExamFromLesson() { const s = $('lmSubj').value.trim(); closeModal('lessonModal'); openExamModal(s); }
+function openTaskFromLesson() {
+  const s = $('lmSubj').value.trim();
+  closeModal('lessonModal');
+  goTab('aufgaben');
+  if (s && SUBJECT_LIST.includes(s)) $('tSubj').value = s;
+  setTimeout(() => $('tTitle')?.focus(), 80);
+}
+
+function getNextSchoolDates() {
+  const out = [];
+  const base = new Date();
+  for (let i = 0; i < 7 && out.length < 2; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    const wd = d.getDay();
+    if (wd >= 1 && wd <= 5) {
+      const ds = isoDate(d);
+      const label = ds === todayISO() ? 'Heute' : i === 1 ? 'Morgen' : `${DAYS_DE[wd]} (${fmtShortDate(ds)})`;
+      out.push({ dateISO: ds, file: `PlanKl${ds.replace(/-/g, '')}.xml`, label });
+    }
+  }
+  return out;
+}
+
+async function fetchVplanXml(file) {
+  const base = (state.settings.baseUrl || '').trim().replace(/\/+$/, '');
+  if (canTryNetlify()) {
+    const r = await fetch(`${base}/api/vplan`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        school: state.vp.school || VP_DEFAULT.school,
+        user: state.vp.user || VP_DEFAULT.user,
+        pass: state.vp.pass || VP_DEFAULT.pass,
+        file
+      }),
+      cache: 'no-store'
+    });
+    if (r.ok) return { ok: true, xml: await r.text() };
+    let errText = '';
+    try { const j = await r.json(); errText = j.error || ''; } catch (e) {}
+    return { ok: false, status: r.status, error: errText };
+  }
+  return { ok: false, status: 0, localBlocked: true };
+}
+
+function parseKlassenXML(xmlText) {
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  return Array.from(doc.querySelectorAll('Klassen > Kl > Kurz'))
+    .map(el => (el.textContent || '').trim())
+    .filter(Boolean);
+}
+
+function parseIndiwareXML(xmlText, clsName, dayLabel, dayISO) {
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  const infos = Array.from(doc.querySelectorAll('ZusatzInfo > ZiZeile'))
+    .map(z => (z.textContent || '').trim())
+    .filter(Boolean);
+
+  const kls = Array.from(doc.querySelectorAll('Klassen > Kl'));
+  const target = String(clsName || 'Q1').trim().toLowerCase();
+  const kl = kls.find(k => (k.querySelector('Kurz')?.textContent || '').trim().toLowerCase() === target)
+    || kls.find(k => (k.querySelector('Kurz')?.textContent || '').trim().toLowerCase().includes(target));
+  if (!kl) return { changes: [], infos };
+
+  const changes = [];
+  kl.querySelectorAll('Pl > Std').forEach(std => {
+    const st = std.querySelector('St')?.textContent?.trim() || '';
+    const beginn = std.querySelector('Beginn')?.textContent?.trim() || '';
+    const ende = std.querySelector('Ende')?.textContent?.trim() || '';
+    const faEl = std.querySelector('Fa'), leEl = std.querySelector('Le'), raEl = std.querySelector('Ra');
+    const fa = faEl?.textContent?.trim() || '', le = leEl?.textContent?.trim() || '', ra = raEl?.textContent?.trim() || '';
+    const nr = std.querySelector('Nr')?.textContent?.trim() || '';
+    const ku = std.querySelector('Ku2')?.textContent?.trim() || '';
+    const info = std.querySelector('If')?.textContent?.trim() || '';
+    const faC = /geaendert/i.test(faEl?.getAttribute('FaAe') || '');
+    const leC = /geaendert/i.test(leEl?.getAttribute('LeAe') || '');
+    const raC = /geaendert/i.test(raEl?.getAttribute('RaAe') || '');
+    const cancel = fa === '---' || (!fa && faC) || (/f(ä|ae)llt aus|entf(ä|ae)llt/i.test(info) && !leC && !raC && !/statt|verlegt|für /i.test(info));
+    if (cancel || faC || leC || raC || info) {
+      changes.push({
+        dayLabel, dayISO, st, beginn, ende,
+        fa: fa === '---' ? '' : fa, le, ra, nr, ku, info,
+        faC, leC, raC, cancel
+      });
+    }
+  });
+  return { changes, infos };
+}
+
+async function syncVpMobil(silent = false) {
+  if (!silent) setTopLoad(true);
+  $('vpLoader')?.classList.remove('hidden');
+
+  const localHint = 'Login 10252109 ist fest gespeichert — Live-Sync startet automatisch, sobald die App auf Netlify läuft oder eine Netlify-URL in den Einstellungen hinterlegt ist.';
+
+  try {
+    if (!canTryNetlify()) {
+      state.vp.statusMsg = localHint;
+      saveState();
+      renderAll();
+      if (!silent) toast('Lokaler Modus — Netlify-URL für Live-Sync nötig');
+      return;
+    }
+
+    const dates = getNextSchoolDates();
+    const [klRes, ...planResults] = await Promise.all([
+      fetchVplanXml('Klassen.xml').catch(() => ({ ok: false, status: 0 })),
+      ...dates.map(d => fetchVplanXml(d.file).catch(() => ({ ok: false, status: 0 })))
+    ]);
+
+    if (klRes.ok) {
+      const classes = parseKlassenXML(klRes.xml);
+      if (classes.length) state.vp.classes = classes;
+    }
+
+    if (klRes.status === 401 || planResults.some(r => r.status === 401)) {
+      state.vp.statusMsg = 'Benutzer oder Passwort von stundenplan24.de abgelehnt (401).';
+      saveState(); renderAll();
+      if (!silent) toast('VpMobil Login abgelehnt (401)');
+      return;
+    }
+
+    const anyOk = planResults.some(r => r.ok);
+    const all404 = planResults.every(r => r.status === 404);
+
+    if (!anyOk && !klRes.ok) {
+      state.vp.statusMsg = all404
+        ? `Stand ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}: Für die nächsten Schultage ist noch kein Plan veröffentlicht.`
+        : localHint;
+      saveState(); renderAll();
+      return;
+    }
+
+    const allChanges = [];
+    const allInfos = [];
+    planResults.forEach((res, i) => {
+      if (!res.ok) return;
+      const parsed = parseIndiwareXML(res.xml, state.vp.cls || VP_DEFAULT.cls, dates[i].label, dates[i].dateISO);
+      allChanges.push(...parsed.changes);
+      parsed.infos.forEach(line => { if (!allInfos.includes(line)) allInfos.push(line); });
+    });
+
+    state.vp.changes = allChanges;
+    state.vp.infos = allInfos;
+    state.vp.lastSync = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    state.vp.statusMsg = `Stand ${state.vp.lastSync} · ${allChanges.length} Änderungen für ${state.vp.cls}`;
+    saveState();
+    renderAll();
+    if (!silent) toast(`VpMobil (${state.vp.cls}) synchronisiert`);
+  } catch (err) {
+    state.vp.statusMsg = localHint;
+    saveState();
+    renderAll();
+  } finally {
+    $('vpLoader')?.classList.add('hidden');
+    if (!silent) setTopLoad(false);
+  }
+}
+
+function renderWeekPlan() {
+  $('abBtnA').classList.toggle('act', state.settings.abWeek === 'A');
+  $('abBtnB').classList.toggle('act', state.settings.abWeek === 'B');
+  $('vpSchoolBadge').textContent = `${state.vp.school || VP_DEFAULT.school} · ${state.vp.cls || VP_DEFAULT.cls}`;
+  $('vpStatus').textContent = state.vp.statusMsg || `Login ${state.vp.school} ist fest gespeichert — bereit zum Sync`;
+
+  const classes = state.vp.classes || [];
+  if (classes.length) {
+    $('vpClassPickerRow').classList.remove('hidden');
+    $('vpQuickClassSel').innerHTML = classes.map(c => `<option value="${esc(c)}" ${c === state.vp.cls ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  } else {
+    $('vpClassPickerRow').classList.add('hidden');
+  }
+
+  const vpInfoBox = $('vpExtraInfo');
+  if (state.vp.infos && state.vp.infos.length) {
+    vpInfoBox.classList.remove('hidden');
+    vpInfoBox.innerHTML = state.vp.infos.map(line => `<div>• ${esc(line)}</div>`).join('');
+  } else {
+    vpInfoBox.classList.add('hidden');
+  }
+
+  $('dayTabs').innerHTML = [1, 2, 3, 4, 5].map(d =>
+    `<button class="chp ${curDay === d ? 'act' : ''}" onclick="curDay=${d};renderWeekPlan()">${DAYS_DE[d]}</button>`
+  ).join('');
+
+  const slots = state.schedule[state.settings.abWeek][curDay] || [];
+  const changes = state.vp.changes || [];
+
+  $('ttSlots').innerHTML = PERIODS.map((per, idx) => {
+    const cell = slots[idx] || { subj: '', room: '' };
+    const stA = idx * 2 + 1, stB = idx * 2 + 2;
+    const matched = changes.filter(c => Number(c.st) === stA || Number(c.st) === stB);
+    const isCancel = matched.some(c => c.cancel);
+    const isSub = !isCancel && matched.length > 0;
+    const infoTxt = matched.map(c => [c.dayLabel, c.fa, c.ku ? `(${c.ku})` : '', c.le ? 'bei ' + c.le : '', c.ra ? 'R ' + c.ra : '', c.info].filter(Boolean).join(' · ')).join(' | ');
+    const linked = cell.subj ? state.exams.filter(e => e.subj === cell.subj).length : 0;
+
+    return `
+      <div class="tsl ${!cell.subj ? 'free' : ''} ${isCancel ? 'cancel' : isSub ? 'sub' : ''}" onclick="openLessonModal(${curDay},${idx})">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0">
+          <div class="tnum num">${per.label}<br><span style="font-size:9px;color:var(--txt-3)">B${per.p}</span></div>
+          <div style="min-width:0">
+            <div style="font-size:15px;font-weight:700;${isCancel ? 'text-decoration:line-through' : ''}">${cell.subj ? esc(cell.subj) : 'Freistunde'}</div>
+            <div class="sub num">${per.startStr}–${per.endStr}${cell.room ? ' · Raum ' + esc(cell.room) : ''}</div>
+            ${infoTxt ? `<div style="font-size:11.5px;color:#ffffff;margin-top:3px">${esc(infoTxt)}</div>` : ''}
+          </div>
+        </div>
+        <div class="pills">
+          ${linked ? `<span class="bdg">${linked} Klausur/HA</span>` : ''}
+          ${isCancel ? '<span class="bdg dash">Entfällt</span>' : isSub ? '<span class="bdg hi">Änderung</span>' : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  $('vpChangesList').innerHTML = changes.length ? changes.map(c => `
+    <div class="dep-row ${c.cancel ? 'cancel' : ''}">
+      <div>
+        <div style="font-weight:700;font-size:12.5px">${esc(c.dayLabel)} · ${esc(c.st)}. Std ${esc(c.fa || 'Stunde')}${c.ku ? ` <span class="sub">(${esc(c.ku)})</span>` : ''}</div>
+        <div class="sub">${esc([c.beginn && c.ende ? `${c.beginn}–${c.ende}` : '', c.le ? 'Lehrkraft: ' + c.le : '', c.ra ? 'Raum: ' + c.ra : '', c.info].filter(Boolean).join(' · '))}</div>
+      </div>
+      <span class="bdg ${c.cancel ? 'dash' : 'hi'}">${c.cancel ? 'Entfällt' : c.raC && !c.leC && !c.faC ? 'Raum' : 'Vertretung'}</span>
+    </div>
+  `).join('') : (state.vp.lastSync ? `<div class="sub">Stand ${esc(state.vp.lastSync)}: Keine Änderungen für ${esc(state.vp.cls)}.</div>` : '');
+}
+
+/* ==========================================================================
+   11. KALENDER & KLAUSUREN
+   ========================================================================== */
+function shiftCalMonth(delta) { calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() + delta, 1); renderCalendar(); }
+function jumpCalToday() { const n = new Date(); calMonthDate = new Date(n.getFullYear(), n.getMonth(), 1); calSelDate = todayISO(); renderCalendar(); }
+function openEventModal(dateStr) { $('evDate').value = dateStr || todayISO(); $('evTitle').value = ''; $('evLoc').value = ''; openModal('eventModal'); }
+function saveEvent(e) {
+  e.preventDefault();
+  const title = $('evTitle').value.trim(); if (!title) return;
+  state.events.push({ id: 'ev_' + Date.now(), title, date: $('evDate').value, time: $('evTime').value, loc: $('evLoc').value.trim() });
+  saveState(); closeModal('eventModal'); renderAll(); toast('Termin gespeichert');
+}
+function deleteEvent(id) { state.events = state.events.filter(x => x.id !== id); saveState(); renderAll(); }
+function openExamModal(subj, dateStr) { $('exDate').value = dateStr || todayISO(); $('exTitle').value = ''; if (subj && SUBJECT_LIST.includes(subj)) $('exSubj').value = subj; openModal('examModal'); }
+function saveExam(e) {
+  e.preventDefault();
+  const title = $('exTitle').value.trim(); if (!title) return;
+  state.exams.push({ id: 'ex_' + Date.now(), type: $('exType').value, subj: $('exSubj').value, title, date: $('exDate').value });
+  saveState(); closeModal('examModal'); renderAll(); toast('Eingetragen');
+}
+function deleteExam(id) { state.exams = state.exams.filter(x => x.id !== id); saveState(); renderAll(); }
+
+function renderCalendar() {
+  const y = calMonthDate.getFullYear(), m = calMonthDate.getMonth();
+  $('calMonthLabel').textContent = `${MONTHS_DE[m]} ${y}`;
+  const first = new Date(y, m, 1);
+  const startOffset = (first.getDay() + 6) % 7;
+  const gridStart = new Date(y, m, 1 - startOffset);
+  const tISO = todayISO();
+
+  let html = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<div class="cal-wd">${w}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+    const ds = isoDate(d);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const isHol = !!holidayOn(ds);
+    const dots = (state.events.some(x => x.date === ds) ? '<i></i>' : '')
+      + (state.exams.some(x => x.date === ds) ? '<i></i>' : '')
+      + (state.tasks.some(x => !x.done && x.due === ds) ? '<i></i>' : '');
+    html += `
+      <button type="button" class="cal-day ${d.getMonth() !== m ? 'other' : ''} ${isHol ? 'hol' : ''} ${ds === tISO ? 'today' : ''} ${ds === calSelDate ? 'sel' : ''}" onclick="calSelDate='${ds}';renderCalendar()">
+        <span class="num" style="font-size:12.5px">${d.getDate()}</span>
+        <span class="cal-dots">${dots}</span>
+      </button>
+    `;
+  }
+  $('calGrid').innerHTML = html;
+
+  const selObj = parseISO(calSelDate);
+  $('calDayTitle').textContent = selObj.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const hol = holidayOn(calSelDate);
+  const wd = selObj.getDay();
+  const ab = getISOWeek(selObj) % 2 === 0 ? 'B' : 'A';
+  const dayLessons = (!hol && wd >= 1 && wd <= 5) ? (state.schedule[ab]?.[wd] || []).map((c, idx) => c?.subj ? { ...PERIODS[idx], ...c } : null).filter(Boolean) : [];
+  const dayEvs = state.events.filter(x => x.date === calSelDate);
+  const dayExs = state.exams.filter(x => x.date === calSelDate);
+  const dayTks = state.tasks.filter(x => !x.done && x.due === calSelDate);
+
+  const parts = [];
+  if (hol) parts.push(`<div class="bdg hi">${esc(hol.name)}</div>`);
+  if (dayLessons.length) {
+    parts.push(`<div class="lbl" style="margin:2px 0 0">Unterricht (${ab}-Woche)</div>` + dayLessons.map(l =>
+      `<div class="dep-row"><span style="font-weight:700">${esc(l.subj)}${l.room ? ' · R ' + esc(l.room) : ''}</span><span class="sub num">${l.startStr}–${l.endStr}</span></div>`
+    ).join(''));
+  }
+  if (dayEvs.length) {
+    parts.push(`<div class="lbl" style="margin:4px 0 0">Termine</div>` + dayEvs.map(ev =>
+      `<div class="dep-row"><div><strong>${esc(ev.title)}</strong><div class="sub num">${ev.time ? ev.time + ' Uhr' : ''}${ev.loc ? ' · ' + esc(ev.loc) : ''}</div></div><button class="chp" style="padding:4px 9px" onclick="deleteEvent('${ev.id}')">✕</button></div>`
+    ).join(''));
+  }
+  if (dayExs.length) {
+    parts.push(`<div class="lbl" style="margin:4px 0 0">Klausuren & Tests</div>` + dayExs.map(ex =>
+      `<div class="dep-row"><span><strong>${esc(ex.subj)}</strong> · ${esc(ex.title)} (${esc(ex.type)})</span><button class="chp" style="padding:4px 9px" onclick="deleteExam('${ex.id}')">✕</button></div>`
+    ).join(''));
+  }
+  if (dayTks.length) {
+    parts.push(`<div class="lbl" style="margin:4px 0 0">Fällige Aufgaben</div>` + dayTks.map(t =>
+      `<div class="dep-row"><span>${esc(t.title)}</span><span class="sub">${esc(t.subj || 'Aufgabe')}</span></div>`
+    ).join(''));
+  }
+  $('calDayDetails').innerHTML = parts.length ? parts.join('') : `<div class="sub">Keine Einträge für diesen Tag.</div>`;
+
+  const sorted = [...state.exams].sort((a, b) => a.date.localeCompare(b.date));
+  $('examFullList').innerHTML = sorted.length ? sorted.map(ex => {
+    const d = diffDays(tISO, ex.date);
+    const cd = d < 0 ? 'Vorbei' : d === 0 ? 'Heute' : d === 1 ? 'Morgen' : `in ${d} Tagen`;
+    return `
+      <div class="dep-row">
+        <div><div style="font-weight:700">${esc(ex.subj)} · ${esc(ex.title)}</div><div class="sub num">${esc(ex.type)} · ${fmtShortDate(ex.date)}</div></div>
+        <div class="pills"><span class="bdg ${d >= 0 && d <= 3 ? 'hi' : 'out'} num">${cd}</span><button class="chp" style="padding:4px 8px" onclick="deleteExam('${ex.id}')">✕</button></div>
+      </div>
+    `;
+  }).join('') : `<div class="sub">Noch keine Klausuren eingetragen.</div>`;
+}
+
+/* ==========================================================================
+   12. ERNÄHRUNG & KÜCHE (550+ GERICHTE, 48 KÜHLSCHRANK, 65+ 100G, BILANZ)
+   ========================================================================== */
+const FOODS_100G = [
+  ['Hähnchenbrust', 165, 31, 0, 3.6], ['Putenbrust', 135, 29, 0, 1.5], ['Rinderhack (mager)', 176, 21.5, 0, 10],
+  ['Rindersteak', 180, 26, 0, 8], ['Lachs', 208, 20, 0, 13.4], ['Thunfisch (im Saft)', 112, 25.5, 0, 1],
+  ['Garnelen', 99, 24, 0, 0.3], ['Tofu natur', 125, 14.5, 1.5, 7], ['Räuchertofu', 165, 17, 1.8, 9.5],
+  ['Tempeh', 193, 19, 9, 11], ['Seitan', 148, 28, 4, 2], ['Eier (Vollei)', 143, 12.6, 0.7, 9.5],
+  ['Eiklar (flüssig)', 52, 11, 0.7, 0.2], ['Magerquark', 67, 12.2, 4, 0.3], ['Skyr natur', 64, 11, 4, 0.2],
+  ['Hüttenkäse', 92, 13, 2.5, 3.3], ['Griechischer Joghurt (2%)', 73, 10, 3.6, 2], ['Naturjoghurt (1,5%)', 51, 3.8, 4.7, 1.5],
+  ['Mozzarella light', 157, 19, 1, 8.5], ['Feta', 264, 14, 1, 21], ['Halloumi', 315, 22, 2, 24],
+  ['Gouda jung', 356, 25, 0, 27], ['Parmesan / Hartkäse', 392, 35, 0, 26], ['Harzer Käse', 125, 30, 0, 0.5],
+  ['Milch (1,5%)', 47, 3.4, 4.9, 1.5], ['Sojadrink', 33, 3.3, 0.5, 1.8], ['Haferdrink', 46, 0.8, 7.5, 1.5],
+  ['Whey Proteinpulver', 385, 78, 6, 5], ['Casein Protein', 365, 76, 5, 2], ['Haferflocken', 372, 13.5, 58.7, 7],
+  ['Basmatireis (gekocht)', 130, 2.7, 28.2, 0.3], ['Vollkornreis (gekocht)', 123, 2.7, 25.6, 1], ['Nudeln (gekocht)', 158, 5.8, 31, 0.9],
+  ['Linsennudeln (trocken)', 340, 26, 50, 2], ['Kartoffeln (gekocht)', 73, 2, 15.4, 0.1], ['Süßkartoffeln', 86, 1.6, 20.1, 0.1],
+  ['Gnocchi', 160, 4.5, 33, 0.6], ['Couscous (gekocht)', 112, 3.8, 23, 0.2], ['Quinoa (gekocht)', 120, 4.4, 21, 1.9],
+  ['Bulgur (gekocht)', 83, 3.1, 18.6, 0.2], ['Vollkornbrot', 218, 7.8, 41, 1.8], ['Eiweißbrot', 265, 22, 9, 13],
+  ['Vollkorn-Wraps', 298, 8.5, 50, 6.2], ['Reiswaffeln', 385, 7.8, 80, 3], ['Rote Linsen (gekocht)', 116, 9, 20, 0.4],
+  ['Kichererbsen (gekocht)', 135, 7.5, 19, 2.4], ['Kidneybohnen', 110, 7.5, 15, 0.5], ['Schwarze Bohnen', 115, 8.2, 16, 0.6],
+  ['Edamame', 122, 11.9, 8.9, 5.2], ['Brokkoli', 34, 2.8, 4.2, 0.4], ['Babyspinat', 23, 2.9, 1.6, 0.4],
+  ['Tomaten', 22, 1, 3.8, 0.2], ['Paprika', 31, 1, 6, 0.3], ['Gurke', 15, 0.7, 2.2, 0.2],
+  ['Zucchini', 19, 1.2, 2.5, 0.3], ['Champignons', 22, 3.1, 1, 0.3], ['Karotten', 41, 0.9, 9.6, 0.2],
+  ['Mais', 86, 3.2, 16, 1.2], ['Avocado', 160, 2, 2, 14.7], ['Banane', 89, 1.1, 22.8, 0.3],
+  ['Beeren (TK)', 45, 1, 9, 0.3], ['Apfel', 52, 0.3, 13.8, 0.2], ['Erdnussbutter', 588, 25, 20, 50],
+  ['Mandeln / Nüsse', 610, 21, 14, 54], ['Olivenöl', 884, 0, 0, 100], ['Pesto', 420, 5, 6, 42],
+  ['Hummus', 230, 7.5, 14, 15], ['Tomatensoße', 48, 1.8, 7, 1.2]
+];
+
+const FRIDGE_CATS = {
+  'Proteine': ['Hähnchen', 'Pute', 'Lachs', 'Thunfisch', 'Rinderhack', 'Tofu', 'Tempeh', 'Seitan', 'Eier', 'Proteinpulver'],
+  'Gemüse': ['Brokkoli', 'Spinat', 'Tomaten', 'Paprika', 'Zwiebeln', 'Knoblauch', 'Gurke', 'Karotten', 'Zucchini', 'Pilze', 'Mais', 'Avocado'],
+  'Kohlenhydrate': ['Haferflocken', 'Reis', 'Nudeln', 'Kartoffeln', 'Süßkartoffeln', 'Brot', 'Wraps', 'Couscous', 'Quinoa', 'Linsen', 'Kichererbsen', 'Bohnen'],
+  'Milch & Veggie': ['Magerquark', 'Skyr', 'Hüttenkäse', 'Käse', 'Mozzarella', 'Feta', 'Milch'],
+  'Vorrat & Obst': ['Pesto', 'Tomatensoße', 'Sojasoße', 'Erdnussbutter', 'Nüsse', 'Banane', 'Beeren', 'Apfel']
+};
+
+const RECIPES = (() => {
+  const list = [];
+  let id = 1;
+  const prots = [
+    ['Hähnchen', 180, 165, 31, 0, 3.6], ['Pute', 180, 135, 29, 0, 1.5], ['Lachs', 150, 208, 20, 0, 13.4],
+    ['Thunfisch', 140, 112, 25.5, 0, 1], ['Rinderhack', 150, 176, 21.5, 0, 10], ['Tofu', 180, 125, 14.5, 1.5, 7],
+    ['Seitan', 150, 148, 28, 4, 2], ['Eier', 180, 143, 12.6, 0.7, 9.5], ['Feta', 100, 264, 14, 1, 21],
+    ['Mozzarella', 125, 157, 19, 1, 8.5], ['Linsen', 180, 116, 9, 20, 0.4], ['Kichererbsen', 180, 135, 7.5, 19, 2.4]
+  ];
+  const carbs = [
+    ['Reis', 180, 130, 2.7, 28, 0.3], ['Nudeln', 200, 158, 5.8, 31, 0.9], ['Kartoffeln', 250, 73, 2, 15.4, 0.1],
+    ['Süßkartoffeln', 240, 86, 1.6, 20, 0.1], ['Wraps', 120, 298, 8.5, 50, 6.2], ['Couscous', 180, 112, 3.8, 23, 0.2],
+    ['Quinoa', 180, 120, 4.4, 21, 1.9], ['Brot', 110, 218, 7.8, 41, 1.8]
+  ];
+  const vegs = ['Brokkoli', 'Spinat', 'Paprika', 'Tomaten', 'Zucchini', 'Pilze', 'Karotten', 'Mais', 'Gurke', 'Avocado'];
+  const sauces = [
+    ['Pfanne', 'Mittag', 14, 'Zwiebeln'], ['Bowl', 'Abend', 12, 'Sojasoße'],
+    ['Meal-Prep', 'Mittag', 20, 'Knoblauch'], ['Ofenblech', 'Abend', 25, 'Zwiebeln'],
+    ['Blitz-Teller', 'Mittag', 10, 'Tomatensoße'], ['Pesto-Style', 'Abend', 13, 'Pesto']
+  ];
+  for (let pi = 0; pi < prots.length; pi++) {
+    for (let ci = 0; ci < carbs.length; ci++) {
+      for (let si = 0; si < 5; si++) {
+        const p = prots[pi], c = carbs[ci], s = sauces[(pi + ci + si) % sauces.length];
+        const v1 = vegs[(pi * 3 + ci + si) % vegs.length];
+        const v2 = vegs[(pi + ci * 2 + si + 3) % vegs.length];
+        const k = Math.round((p[1] * p[2] + c[1] * c[2]) / 100 + 55);
+        const pr = Math.round((p[1] * p[3] + c[1] * c[3]) / 100 + 4);
+        const cb = Math.round((p[1] * p[4] + c[1] * c[4]) / 100 + 8);
+        const ft = Math.round((p[1] * p[5] + c[1] * c[5]) / 100 + 3);
+        const cats = [s[1]];
+        if (pr >= 35) cats.push('High-Protein');
+        list.push({ id: 'r' + (id++), name: `${p[0]}-${s[0]} mit ${c[0]} & ${v1}`, k, p: pr, c: cb, f: ft, min: s[2], cats, ings: [p[0], c[0], v1, v2, s[3]] });
+      }
+    }
+  }
+  const bBases = [
+    ['Magerquark', 250, 67, 12.2, 4, 0.3], ['Skyr', 250, 64, 11, 4, 0.2], ['Haferflocken', 75, 372, 13.5, 58.7, 7],
+    ['Hüttenkäse', 200, 92, 13, 2.5, 3.3], ['Proteinpulver', 35, 385, 78, 6, 5], ['Eier', 180, 143, 12.6, 0.7, 9.5]
+  ];
+  const bTops = ['Banane', 'Beeren', 'Apfel', 'Erdnussbutter', 'Nüsse', 'Milch'];
+  const bStyles = [['Bowl', 'Frühstück', 5], ['Porridge', 'Frühstück', 8], ['Shake', 'Snack', 3], ['Power-Snack', 'Snack', 4]];
+  for (let i = 0; i < bBases.length; i++) {
+    for (let j = 0; j < bTops.length; j++) {
+      for (let s = 0; s < 2; s++) {
+        const b = bBases[i], t = bTops[j], st = bStyles[(i + j + s) % bStyles.length];
+        const k = Math.round((b[1] * b[2]) / 100 + 110);
+        const pr = Math.round((b[1] * b[3]) / 100 + 8);
+        const cb = Math.round((b[1] * b[4]) / 100 + 16);
+        const ft = Math.round((b[1] * b[5]) / 100 + 4);
+        const cats = [st[1]];
+        if (pr >= 30) cats.push('High-Protein');
+        list.push({ id: 'r' + (id++), name: `${b[0]}-${st[0]} mit ${t}`, k, p: pr, c: cb, f: ft, min: st[2], cats, ings: [b[0], t, 'Milch'] });
+      }
+    }
+  }
+  return list;
+})();
+
+let recCat = 'Alle', recLimit = 24, fridgeSel = [];
+
+function setNutriSub(s) {
+  nutriSub = s;
+  ['rec', 'fri', 'calc', 'log'].forEach(k => {
+    $('ns-' + k).classList.toggle('act', k === s);
+    $('nutri-' + k).classList.toggle('hidden', k !== s);
+  });
+  if (s === 'rec') renderRecipes();
+  if (s === 'fri') renderFridge();
+  if (s === 'calc') { if (!$('calcFood').options.length) populateCalcFoods(); else updateCalcPreview(); }
+  if (s === 'log') renderMakros();
+  requestAnimationFrame(syncSegGliders);
+}
+
+function toggleFavRecipe(id) {
+  const f = state.favRecipes || [];
+  state.favRecipes = f.includes(id) ? f.filter(x => x !== id) : [...f, id];
+  saveState(); renderRecipes();
+}
+
+function buildMacroBarsHtml(tk, tp, tc, tf) {
+  const g = state.settings;
+  return [
+    ['Protein', tp, g.protGoal, 'g'], ['Kalorien', tk, g.kcalGoal, ''],
+    ['Carbs', tc, g.carbGoal, 'g'], ['Fett', tf, g.fatGoal, 'g']
+  ].map(([l, v, goal, u]) => `
+    <div style="padding:9px;border-radius:14px;background:var(--pill);border:1px solid var(--glass-border)">
+      <div class="row"><span style="font-size:11.5px;font-weight:700">${l}</span><span class="num" style="font-size:11.5px">${v}/${goal}${u}</span></div>
+      <div class="ptr" style="margin-top:6px"><div class="pfl" style="width:${Math.min(100, Math.round(v / Math.max(1, goal) * 100))}%"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderRecipes() {
+  const cats = ['Alle', '★ Favoriten', 'Frühstück', 'Mittag', 'Abend', 'Snack', 'High-Protein'];
+  $('recCatBar').innerHTML = cats.map(c => `<button class="chp ${recCat === c ? 'act' : ''}" onclick="recCat='${c}';recLimit=24;renderRecipes()">${c}</button>`).join('');
+
+  const q = ($('recQuery')?.value || '').toLowerCase().trim();
+  const favs = state.favRecipes || [];
+  const hits = RECIPES.filter(r =>
+    (recCat === 'Alle' ? true : recCat === '★ Favoriten' ? favs.includes(r.id) : r.cats.includes(recCat)) &&
+    (!q || r.name.toLowerCase().includes(q) || r.ings.some(ig => ig.toLowerCase().includes(q)))
+  );
+  $('recCount').textContent = `${hits.length} von ${RECIPES.length} Gerichten`;
+  $('recMoreBtn').classList.toggle('hidden', hits.length <= recLimit);
+  $('recList').innerHTML = hits.slice(0, recLimit).map(r => {
+    const isFav = favs.includes(r.id);
+    return `
+      <div class="card" style="padding:14px">
+        <div class="row nowrap">
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:13.5px">${esc(r.name)}</div>
+            <div class="sub">${r.min} Min · ${esc(r.ings.join(', '))}</div>
+          </div>
+          <div class="pills" style="flex-shrink:0">
+            <button class="chp ${isFav ? 'act' : ''}" style="padding:6px 10px" onclick="toggleFavRecipe('${r.id}')" title="Favorit">${isFav ? '★' : '☆'}</button>
+            <button class="chp act" onclick="logMeal('${esc(r.name)}',${r.k},${r.p},${r.c},${r.f})">+ Gegessen</button>
+          </div>
+        </div>
+        <div class="mgrid">
+          <div class="mbox"><strong class="num">${r.k}</strong><div style="font-size:9px;color:var(--txt-3)">KCAL</div></div>
+          <div class="mbox pr"><strong class="num">${r.p}g</strong><div style="font-size:9px">PROTEIN</div></div>
+          <div class="mbox"><strong class="num">${r.c}g</strong><div style="font-size:9px;color:var(--txt-3)">CARBS</div></div>
+          <div class="mbox"><strong class="num">${r.f}g</strong><div style="font-size:9px;color:var(--txt-3)">FETT</div></div>
+        </div>
+      </div>
+    `;
+  }).join('') || `<div class="card" style="text-align:center;color:var(--txt-2)">Keine Gerichte gefunden.</div>`;
+}
+
+function renderFridge() {
+  $('fridgeChips').innerHTML = Object.entries(FRIDGE_CATS).map(([cat, items]) => `
+    <div>
+      <span class="lbl">${esc(cat)}</span>
+      <div class="pills">${items.map(item => `<button class="chp ${fridgeSel.includes(item) ? 'act' : ''}" onclick="toggleFridge('${esc(item)}')">${esc(item)}</button>`).join('')}</div>
+    </div>
+  `).join('');
+  if (!fridgeSel.length) {
+    $('fridgeMatches').innerHTML = `<div class="card" style="text-align:center;color:var(--txt-2)">Wähle Zutaten aus, um passende Gerichte nach Trefferquote zu finden.</div>`;
+    return;
+  }
+  const scored = RECIPES.map(r => {
+    const matches = r.ings.filter(ig => fridgeSel.some(f => ig.toLowerCase().includes(f.toLowerCase()))).length;
+    return { r, matches, pct: Math.round((matches / r.ings.length) * 100) };
+  }).filter(x => x.matches > 0).sort((a, b) => b.pct - a.pct || b.matches - a.matches).slice(0, 25);
+
+  $('fridgeMatches').innerHTML = scored.map(({ r, pct }) => `
+    <div class="card" style="padding:14px">
+      <div class="row nowrap">
+        <div style="min-width:0">
+          <div style="font-weight:700;font-size:13.5px">${esc(r.name)}</div>
+          <div class="sub num">${r.k} kcal · <strong>${r.p}g P</strong> · ${esc(r.ings.join(', '))}</div>
+        </div>
+        <div class="pills" style="flex-shrink:0">
+          <span class="bdg hi num">${pct}%</span>
+          <button class="chp act" onclick="logMeal('${esc(r.name)}',${r.k},${r.p},${r.c},${r.f})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleFridge(item) { fridgeSel = fridgeSel.includes(item) ? fridgeSel.filter(x => x !== item) : [...fridgeSel, item]; renderFridge(); }
+
+function populateCalcFoods() {
+  const q = ($('calcFilter')?.value || '').toLowerCase().trim();
+  const sel = $('calcFood');
+  const filtered = FOODS_100G.map((f, i) => ({ f, i })).filter(x => !q || x.f[0].toLowerCase().includes(q));
+  sel.innerHTML = filtered.map(x => `<option value="${x.i}">${esc(x.f[0])} (${x.f[1]} kcal / ${x.f[2]}g P pro 100g)</option>`).join('');
+  updateCalcPreview();
+}
+function syncGramSlider(v) { $('calcRange').value = Math.min(600, Math.max(10, Number(v) || 150)); updateCalcPreview(); }
+function syncGramInput(v) { $('calcGrams').value = v; updateCalcPreview(); }
+function getCalcValues() {
+  const idx = Number($('calcFood').value);
+  const f = FOODS_100G[Number.isFinite(idx) && FOODS_100G[idx] ? idx : 0];
+  const g = Math.max(1, Number($('calcGrams').value) || 100);
+  const p = Math.max(0.1, Number($('calcPort').value) || 1);
+  const mult = (g / 100) * p;
+  return { name: `${Math.round(g * p)}g ${f[0]}`, k: Math.round(f[1] * mult), p: Math.round(f[2] * mult), c: Math.round(f[3] * mult), f: Math.round(f[4] * mult) };
+}
+function updateCalcPreview() {
+  const v = getCalcValues();
+  $('calcPreview').innerHTML = `
+    <div class="mbox"><strong class="num">${v.k}</strong><div style="font-size:9px;color:var(--txt-3)">KCAL</div></div>
+    <div class="mbox pr"><strong class="num">${v.p}g</strong><div style="font-size:9px">PROTEIN</div></div>
+    <div class="mbox"><strong class="num">${v.c}g</strong><div style="font-size:9px;color:var(--txt-3)">CARBS</div></div>
+    <div class="mbox"><strong class="num">${v.f}g</strong><div style="font-size:9px;color:var(--txt-3)">FETT</div></div>
+  `;
+}
+function logCalculatedFood() { const v = getCalcValues(); logMeal(v.name, v.k, v.p, v.c, v.f); }
+function logMeal(name, k, p, c, f) {
+  const d = todayISO();
+  if (!state.mealsByDate[d]) state.mealsByDate[d] = [];
+  state.mealsByDate[d].unshift({ id: 'm_' + Date.now(), name, k, p, c, f, time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) });
+  saveState(); renderHeute(); if (curTab === 'ernaehrung' && nutriSub === 'log') renderMakros();
+  toast(`${name} (+${p}g P) geloggt`);
+}
+function deleteMeal(id) {
+  const d = todayISO();
+  state.mealsByDate[d] = (state.mealsByDate[d] || []).filter(x => x.id !== id);
+  saveState(); renderMakros(); renderHeute();
+}
+function saveQuickGoals() {
+  state.settings.kcalGoal = Math.max(800, Number($('quickKcalGoal').value) || 2400);
+  state.settings.protGoal = Math.max(40, Number($('quickProtGoal').value) || 160);
+  saveState(); renderMakros(); renderHeute(); toast('Tagesziele gespeichert');
+}
+function renderMakros() {
+  const ms = state.mealsByDate[todayISO()] || [];
+  const tk = ms.reduce((a, x) => a + x.k, 0), tp = ms.reduce((a, x) => a + x.p, 0);
+  const tc = ms.reduce((a, x) => a + x.c, 0), tf = ms.reduce((a, x) => a + x.f, 0);
+  $('macroTotals').textContent = `${tk} / ${state.settings.kcalGoal} kcal`;
+  $('macroBars').innerHTML = buildMacroBarsHtml(tk, tp, tc, tf);
+  $('quickKcalGoal').value = state.settings.kcalGoal;
+  $('quickProtGoal').value = state.settings.protGoal;
+  $('todayMealsList').innerHTML = ms.length ? ms.map(m => `
+    <div class="dep-row">
+      <div><div style="font-weight:700;font-size:13px">${esc(m.name)}</div><div class="sub num">${m.time} · ${m.k} kcal · ${m.p}g P · ${m.c}g C · ${m.f}g F</div></div>
+      <button class="chp" style="padding:4px 9px" onclick="deleteMeal('${m.id}')">✕</button>
+    </div>
+  `).join('') : `<div class="sub">Heute noch nichts gebucht.</div>`;
+}
+
+/* ==========================================================================
+   13. GYM (100% EMPTY START + WEBAUDIO REST TIMER)
+   ========================================================================== */
+function startRestTimer(sec) { restEnd = Date.now() + sec * 1000; toast(`Satzpause: ${sec}s`); }
+function stopRestTimer() { restEnd = 0; $('restBadge').textContent = 'Pause: aus'; }
+function addDraftExercise() {
+  const ex = $('gEx').value.trim(); if (!ex) { toast('Übung eingeben'); return; }
+  const sets = Math.max(1, Number($('gSets').value) || 3);
+  const reps = Math.max(1, Number($('gReps').value) || 10);
+  const kg = $('gKg').value ? Number($('gKg').value) : 0;
+  gymDraft.push({ ex, sets: Array.from({ length: sets }, () => ({ reps, kg, done: false })) });
+  $('gEx').value = ''; renderGym(); toast('Übung hinzugefügt');
+}
+function toggleDraftSet(ei, si) {
+  const s = gymDraft[ei]?.sets[si]; if (!s) return;
+  s.done = !s.done; if (s.done) restEnd = Date.now() + 90000;
+  renderGym();
+}
+function saveWorkout() {
+  const name = $('gName').value.trim() || 'Workout';
+  if (!gymDraft.length) { toast('Mindestens eine Übung hinzufügen'); return; }
+  state.gymLogs.unshift({ id: 'g_' + Date.now(), name, date: todayISO(), exercises: JSON.parse(JSON.stringify(gymDraft)) });
+  gymDraft = []; $('gName').value = ''; restEnd = 0;
+  saveState(); renderGym(); toast(`${name} gespeichert`);
+}
+function deleteWorkout(id) { state.gymLogs = state.gymLogs.filter(x => x.id !== id); saveState(); renderGym(); }
+function renderGym() {
+  $('gymDraftList').innerHTML = gymDraft.map((e, ei) => `
+    <div class="card" style="padding:12px">
+      <div class="row" style="margin-bottom:8px">
+        <strong>${esc(e.ex)}</strong>
+        <button class="chp" style="padding:3px 8px" onclick="gymDraft.splice(${ei},1);renderGym()">✕</button>
+      </div>
+      <div class="stk" style="gap:6px">
+        ${e.sets.map((s, si) => `
+          <div class="task-item ${s.done ? 'done' : ''}" style="padding:8px 10px;align-items:center">
+            <button class="chk" onclick="toggleDraftSet(${ei},${si})">${s.done ? '✓' : ''}</button>
+            <span class="num" style="font-size:12.5px;font-weight:600">Satz ${si + 1}: ${s.reps} Wdh.${s.kg ? ' × ' + s.kg + ' kg' : ''}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  $('gymHistory').innerHTML = state.gymLogs.length ? state.gymLogs.map(w => `
+    <div class="card" style="padding:13px">
+      <div class="row" style="margin-bottom:5px">
+        <strong>${esc(w.name)}</strong>
+        <div class="pills"><span class="bdg out num">${fmtShortDate(w.date)}</span><button class="chp" style="padding:3px 8px" onclick="deleteWorkout('${w.id}')">✕</button></div>
+      </div>
+      <div class="sub">${w.exercises.map(e => `${esc(e.ex)} (${e.sets.length} Sätze)`).join(' · ')}</div>
+    </div>
+  `).join('') : `<div class="sub">Noch kein Workout aufgezeichnet.</div>`;
+}
+
+/* ==========================================================================
+   14. 3D FLIP-UHR & FOKUS-TIMER
+   ========================================================================== */
+let flipMode = 'clock', pomoWork = 25, pomoBreak = 5, pomoSec = 25 * 60, pomoRunning = false, pomoIsBreak = false;
+let lastH = '', lastM = '', lastS = '';
+
+function setFlipMode(m) {
+  flipMode = m;
+  $('fm-clock').classList.toggle('act', m === 'clock');
+  $('fm-pomo').classList.toggle('act', m === 'pomo');
+  $('pomoControls').classList.toggle('hidden', m !== 'pomo');
+  $('pomoStatus').textContent = m === 'clock' ? 'Standby-Uhrzeit' : (pomoIsBreak ? 'Fokus: Pause' : 'Fokus: Aktiv');
+  tickClock();
+  requestAnimationFrame(syncSegGliders);
+}
+function setPomoPreset(w, b) {
+  pomoWork = w; pomoBreak = b; pomoRunning = false; pomoIsBreak = false; pomoSec = w * 60;
+  $('pomoCustW').value = w; $('pomoCustB').value = b;
+  $('pomoToggleBtn').textContent = '▶ Start'; tickClock();
+}
+function applyCustomPomo() { setPomoPreset(Math.max(1, Number($('pomoCustW').value) || 25), Math.max(1, Number($('pomoCustB').value) || 5)); toast('Pomodoro aktualisiert'); }
+function togglePomo() { pomoRunning = !pomoRunning; $('pomoToggleBtn').textContent = pomoRunning ? '⏸ Pause' : '▶ Weiter'; }
+function resetPomo() { pomoRunning = false; pomoIsBreak = false; pomoSec = pomoWork * 60; $('pomoToggleBtn').textContent = '▶ Start'; tickClock(); }
+function openFlipFS() { $('fsDate').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); $('flipFS').classList.remove('hidden'); }
+function closeFlipFS() { $('flipFS').classList.add('hidden'); }
+
+function updateFlipCard(cardId, digId, fsId, val, prev) {
+  if (val === prev) return val;
+  $(digId).textContent = val; $(fsId).textContent = val;
+  const c = $(cardId); c.classList.remove('fanim'); void c.offsetWidth; c.classList.add('fanim');
+  return val;
+}
+function tickClock() {
+  if (restEnd > Date.now()) $('restBadge').textContent = `Pause: ${Math.ceil((restEnd - Date.now()) / 1000)}s`;
+  else if (restEnd > 0) { restEnd = 0; $('restBadge').textContent = 'Pause: fertig'; playBeep(); toast('Satzpause vorbei!'); }
+
+  let h, m, s;
+  const now = new Date();
+  if (flipMode === 'clock') {
+    h = String(now.getHours()).padStart(2, '0');
+    m = String(now.getMinutes()).padStart(2, '0');
+    s = String(now.getSeconds()).padStart(2, '0');
+  } else {
+    if (pomoRunning) {
+      if (pomoSec > 0) pomoSec--;
+      else {
+        playBeep();
+        pomoIsBreak = !pomoIsBreak;
+        pomoSec = (pomoIsBreak ? pomoBreak : pomoWork) * 60;
+        $('pomoStatus').textContent = pomoIsBreak ? 'Fokus: Pause' : 'Fokus: Aktiv';
+        toast(pomoIsBreak ? 'Fokus geschafft! Pause.' : 'Pause vorbei!');
+      }
+    }
+    h = String(Math.floor(pomoSec / 3600)).padStart(2, '0');
+    m = String(Math.floor((pomoSec % 3600) / 60)).padStart(2, '0');
+    s = String(pomoSec % 60).padStart(2, '0');
+  }
+  lastH = updateFlipCard('fcH', 'fdH', 'fsH', h, lastH);
+  lastM = updateFlipCard('fcM', 'fdM', 'fsM', m, lastM);
+  lastS = updateFlipCard('fcS', 'fdS', 'fsS', s, lastS);
+}
+
+/* ==========================================================================
+   15. EINSTELLUNGEN & JSON BACKUP
+   ========================================================================== */
+function renderSettings() {
+  applyVisuals();
+  $('cfgAbA').classList.toggle('act', state.settings.abWeek === 'A');
+  $('cfgAbB').classList.toggle('act', state.settings.abWeek === 'B');
+  $('cfgBaseUrl').value = state.settings.baseUrl || '';
+  $('cfgKcal').value = state.settings.kcalGoal;
+  $('cfgProt').value = state.settings.protGoal;
+  $('cfgCarb').value = state.settings.carbGoal;
+  $('cfgFat').value = state.settings.fatGoal;
+  $('vpSchool').value = state.vp.school || VP_DEFAULT.school;
+  $('vpUser').value = state.vp.user || VP_DEFAULT.user;
+  $('vpPass').value = state.vp.pass || VP_DEFAULT.pass;
+  $('vpClass').value = state.vp.cls || VP_DEFAULT.cls;
+}
+function saveSettings() {
+  state.settings.baseUrl = $('cfgBaseUrl').value.trim();
+  state.settings.kcalGoal = Math.max(800, Number($('cfgKcal').value) || 2400);
+  state.settings.protGoal = Math.max(40, Number($('cfgProt').value) || 160);
+  state.settings.carbGoal = Math.max(40, Number($('cfgCarb').value) || 260);
+  state.settings.fatGoal = Math.max(20, Number($('cfgFat').value) || 75);
+  saveState(); renderAll(); loadAllDVB(true); syncVpMobil(true); toast('Einstellungen gespeichert');
+}
+function saveVpCfgOnly() {
+  state.vp.school = $('vpSchool').value.trim() || VP_DEFAULT.school;
+  state.vp.user = $('vpUser').value.trim() || VP_DEFAULT.user;
+  state.vp.pass = $('vpPass').value || VP_DEFAULT.pass;
+  state.vp.cls = $('vpClass').value.trim() || VP_DEFAULT.cls;
+  saveState();
+  renderAll();
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Daily-Glass-Backup-${todayISO()}.json`;
+  a.click();
+  toast('Backup exportiert');
+}
+function copyBackupText() {
+  const ta = $('backupPasteArea');
+  ta.classList.remove('hidden'); $('backupApplyBtn').classList.remove('hidden');
+  ta.value = JSON.stringify(state); ta.select();
+  try { document.execCommand('copy'); toast('JSON in Zwischenablage kopiert'); } catch (e) { toast('Markiert — jetzt kopieren'); }
+}
+function applyPastedBackup() {
+  try {
+    state = { ...defaultState(), ...JSON.parse($('backupPasteArea').value) };
+    saveState(); applyVisuals(); renderAll(); loadAllDVB(true); syncVpMobil(true); toast('Backup wiederhergestellt');
+  } catch (e) { toast('Ungültiges JSON'); }
+}
+function importBackup(e) {
+  const file = e.target.files?.[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      state = { ...defaultState(), ...JSON.parse(ev.target.result) };
+      saveState(); applyVisuals(); renderAll(); loadAllDVB(true); syncVpMobil(true); toast('Backup wiederhergestellt');
+    } catch (err) { toast('Ungültige JSON-Datei'); }
+  };
+  r.readAsText(file);
+}
+function doResetAll() {
+  localStorage.removeItem(STORE_KEY);
+  localStorage.removeItem(PHOTO_KEY);
+  state = defaultState();
+  saveState(); applyVisuals();
+  $('resetConfirmBox').classList.add('hidden');
+  renderAll(); loadAllDVB(true); syncVpMobil(true); toast('Alle Daten zurückgesetzt');
+}
+
+/* ==========================================================================
+   16. MASTER RENDER & INITIALIZATION
+   ========================================================================== */
+function renderAll() {
+  const now = new Date();
+  $('hdrDate').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('hdrKW').textContent = 'KW ' + getISOWeek(now);
+  $('hdrAB').textContent = state.settings.abWeek + '-Woche';
+
+  renderHeute();
+  renderDVBViews();
+  if (curTab === 'plan') renderWeekPlan();
+  if (curTab === 'kalender') renderCalendar();
+  if (curTab === 'aufgaben') renderAufgaben();
+  if (curTab === 'noten') renderNoten();
+  if (curTab === 'ernaehrung') {
+    if (nutriSub === 'rec') renderRecipes();
+    if (nutriSub === 'fri') renderFridge();
+    if (nutriSub === 'calc') { if (!$('calcFood').options.length) populateCalcFoods(); else updateCalcPreview(); }
+    if (nutriSub === 'log') renderMakros();
+  }
+  if (curTab === 'gym') renderGym();
+  if (curTab === 'settings') renderSettings();
+  requestAnimationFrame(syncSegGliders);
+}
+
+window.onload = () => {
+  loadState();
+  populateSubjectSelects();
+  applyVisuals();
+  renderAll();
+  tickClock();
+  setInterval(tickClock, 1000);
+  loadAllDVB(true);
+  syncVpMobil(true);
+  setInterval(() => {
+    if (!document.hidden && (curTab === 'heute' || curTab === 'dvb')) loadAllDVB(false);
+  }, 30000);
+};
+</script>
+</body>
+</html>
